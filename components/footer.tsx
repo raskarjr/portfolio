@@ -17,6 +17,12 @@ const WEATHER_LABELS: Record<WeatherState, string> = {
 
 type Tree = { left: number; bottom: number; height: number; type: "pine" | "round" };
 
+/** Lattice cell towers standing over the treeline. */
+const TOWERS = [
+  { left: 30, bottom: 25, height: 68 },
+  { left: 66.5, bottom: 26, height: 54 },
+];
+
 /** Silhouettes scattered along the near-hill crest, denser at the flanks. */
 const TREES: Tree[] = [
   { left: 2.5, bottom: 22, height: 30, type: "pine" },
@@ -156,7 +162,7 @@ export function Footer() {
         </div>
 
         {/* The land: layered hills and trees closing the page */}
-        <div className="absolute inset-x-0 bottom-0 z-10 h-[clamp(3rem,7.5vw,7.5rem)]">
+        <div className="absolute inset-x-0 bottom-0 z-10 h-[clamp(4.5rem,11vw,11rem)]">
           {/* Treeline fog */}
           <div
             className="absolute -top-1/2 left-0 w-[60vw] opacity-70 dark:opacity-15"
@@ -198,8 +204,8 @@ export function Footer() {
               style={{
                 left: `${tree.left}%`,
                 bottom: `${tree.bottom}%`,
-                height: tree.height,
-                width: tree.height * 0.62,
+                height: tree.height * 1.35,
+                width: tree.height * 1.35 * 0.62,
                 transformOrigin: "50% 100%",
                 animation: windy
                   ? `tree-sway ${1.6 + (i % 4) * 0.35}s ease-in-out ${
@@ -219,6 +225,43 @@ export function Footer() {
                   d="M10 2 a8.2 8.2 0 1 1 -0.01 0 Z M8.7 16 h2.6 v14 h-2.6 Z"
                 />
               )}
+            </svg>
+          ))}
+
+          {/* Cell towers — rigid lattice masts among the swaying trees */}
+          {TOWERS.map((tower, i) => (
+            <svg
+              key={i}
+              viewBox="0 0 24 64"
+              fill="none"
+              className="absolute text-[#8ea9c6] transition-colors duration-1000 dark:text-[#081126]"
+              style={{
+                left: `${tower.left}%`,
+                bottom: `${tower.bottom}%`,
+                height: tower.height,
+                width: tower.height * (24 / 64),
+              }}
+            >
+              <g stroke="currentColor">
+                {/* Legs converging toward the top */}
+                <path d="M7 64 L11.4 6 M17 64 L12.6 6" strokeWidth="1.6" />
+                {/* Cross braces */}
+                <path
+                  d="M8 56 L16 48 M8 48 L16 56 M8.7 42 L15.3 35 M8.7 35 L15.3 42 M9.4 28 L14.6 22 M9.4 22 L14.6 28 M10 15 L14 11 M10 11 L14 15"
+                  strokeWidth="0.9"
+                />
+                {/* Mast and antenna arm */}
+                <path d="M12 6 L12 1 M9.5 9.5 L14.5 9.5" strokeWidth="1.3" />
+              </g>
+              {/* Beacon — slow blink, dim enough to sit in the scene */}
+              <circle
+                cx="12"
+                cy="1.5"
+                r="1.4"
+                fill="var(--accent)"
+                opacity="0.7"
+                style={{ animation: "twinkle 3.2s ease-in-out infinite" }}
+              />
             </svg>
           ))}
         </div>
