@@ -12,6 +12,21 @@
   --line: rgba(21, 34, 48, 0.13);
 }
 
+/* Storm blackens the day sky — flip the ink light (night already is) */
+html[data-weather="storm"]:not(.dark) {
+  --foreground: #e8eef6;
+  --muted: #c3cfdc;
+  --surface: #33445a;
+  --line: rgba(232, 238, 246, 0.22);
+}
+
+/* Snow's flat light washes out the default greys — press the ink darker */
+html[data-weather="snow"]:not(.dark) {
+  --foreground: #18232f;
+  --muted: #45566a;
+  --line: rgba(24, 35, 47, 0.2);
+}
+
 /* Night sky palette */
 .dark {
   --background: #0a1020;

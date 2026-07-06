@@ -96,6 +96,12 @@ export function WeatherProvider({ children }: { children: ReactNode }) {
     };
   }, []);
 
+  // Tag the document so CSS can retune ink contrast per sky
+  // (storm darkens the day backdrop, snow washes it out)
+  useEffect(() => {
+    document.documentElement.dataset.weather = activeState;
+  }, [activeState]);
+
   // Night follows the visitor's real sun, never the weather override
   useEffect(() => {
     if (!resolved) return;

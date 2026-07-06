@@ -42,16 +42,10 @@ const HOLD = 0.57; // fraction of the timeline spent centered
 
 type IntroState = "pending" | "play" | "skip" | "done";
 
-/** The weather phrase that carries the secret — click it, get the next sky. */
-const SKY_PHRASES: Record<WeatherState, string> = {
-  clear: "the clear skies",
-  rain: "the rain",
-  wind: "the wind",
-  storm: "the hurricane",
-  snow: "the snow",
-};
-
 const SKY_CYCLE: WeatherState[] = ["clear", "rain", "wind", "storm", "snow"];
+
+/** One quip per sky; the underlined phrase is the secret control. */
+type Quip = { pre: string; link: string; post: string };
 
 function greetingForHour(h: number) {
   if (h < 5) return "Up late?";
@@ -74,28 +68,69 @@ function WeatherTagline() {
   useEffect(() => setGreeting(greetingForHour(new Date().getHours())), []);
 
   const next = SKY_CYCLE[(SKY_CYCLE.indexOf(state) + 1) % SKY_CYCLE.length];
+  const place = city ? ` over ${city}` : "";
 
-  const skyLink = (
-    <button
-      onClick={() => setOverride(next === forecast ? "auto" : next)}
-      title="A different sky, perhaps?"
-      className="underline decoration-dotted underline-offset-4 transition-colors hover:text-accent"
-    >
-      {SKY_PHRASES[state]}
-    </button>
-  );
+  // What the sky is doing on its own…
+  const autoQuips: Record<WeatherState, Quip> = {
+    clear: {
+      pre: "",
+      link: "The sky’s clear",
+      post: `${place} — almost showing off.`,
+    },
+    rain: {
+      pre: "It’s ",
+      link: "raining",
+      post: `${place}, so it rains here too.`,
+    },
+    wind: {
+      pre: "It’s ",
+      link: "windy",
+      post: `${place}. Mind the trees below.`,
+    },
+    snow: {
+      pre: "It’s ",
+      link: "snowing",
+      post: `${place} — in here as well.`,
+    },
+    // The forecast never says this, but just in case:
+    storm: {
+      pre: "There’s ",
+      link: "a hurricane",
+      post: `${place}?! Stay safe out there.`,
+    },
+  };
+
+  // …and what you did to it.
+  const pickedQuips: Record<WeatherState, Quip> = {
+    clear: { pre: "", link: "Clear skies", post: ", as requested." },
+    rain: { pre: "You brought ", link: "the rain", post: ". Very moody." },
+    wind: {
+      pre: "You summoned ",
+      link: "the wind",
+      post: ". Hold on to your hat.",
+    },
+    storm: {
+      pre: "",
+      link: "A hurricane",
+      post: ". You did this to my name.",
+    },
+    snow: { pre: "Ah, ", link: "snow", post: ". It always settles here." },
+  };
+
+  const quip = (override === "auto" ? autoQuips : pickedQuips)[state];
 
   return (
     <p className="max-w-sm text-sm leading-relaxed text-muted md:max-w-md md:text-base">
       <em className="font-serif italic text-foreground">{greeting}.</em>{" "}
-      {override === "auto" ? (
-        <>
-          Enjoying {skyLink}
-          {city ? ` over ${city}` : ""}?
-        </>
-      ) : (
-        <>How about {skyLink} instead?</>
-      )}
+      {quip.pre}
+      <button
+        onClick={() => setOverride(next === forecast ? "auto" : next)}
+        title="A different sky, perhaps?"
+        className="underline decoration-dotted underline-offset-4 transition-colors hover:text-accent"
+      >
+        {quip.link}
+      </button>
+      {quip.post}
     </p>
   );
 }
