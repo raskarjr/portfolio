@@ -26,9 +26,10 @@ const STORM_SHIFTS: Record<number, { y: number; rotate: number }> = {
 };
 
 /** Clip boundary between a letter's tittle (the i/j dot) and its stem,
-    as a % of the line box. Measured for General Sans at leading 0.95:
-    dot ink ends ~18%, stem ink starts ~28% — 22% sits mid-gap. */
-const DOT_CLIP = 22;
+    as a % of the line box. Tuned visually for General Sans at leading
+    0.95: 36% clips the stem top, 22% clips the dot bottom — the real
+    ink gap sits between; 29% cuts cleanly through it. */
+const DOT_CLIP = 29;
 
 /**
  * Splash timeline (single 2.8s clock, all keyframed together):
