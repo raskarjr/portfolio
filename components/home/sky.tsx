@@ -1,6 +1,7 @@
 "use client";
 
 import { motion, type MotionValue } from "motion/react";
+import { useWeather } from "../weather-provider";
 
 /**
  * The sky: day (blue sky, drifting clouds, soft sun) and night
@@ -33,6 +34,24 @@ const STARS = Array.from({ length: 90 }, () => ({
   duration: 2.2 + rand() * 4,
   delay: rand() * 6,
   opacity: 0.35 + rand() * 0.65,
+}));
+
+/** Rain streaks — seeded like the stars so SSR and client agree. */
+const DROPS = Array.from({ length: 70 }, () => ({
+  left: rand() * 104 - 2,
+  delay: rand() * 1.6,
+  duration: 0.85 + rand() * 0.7,
+  height: 38 + rand() * 55,
+  opacity: 0.2 + rand() * 0.4,
+}));
+
+/** Horizontal gusts for the windy state. */
+const GUSTS = Array.from({ length: 5 }, () => ({
+  top: 8 + rand() * 55,
+  width: 9 + rand() * 10,
+  delay: rand() * 4,
+  duration: 2.6 + rand() * 2,
+  opacity: 0.25 + rand() * 0.3,
 }));
 
 type CloudVariant = "cumulus" | "stratus" | "wisp";
@@ -125,12 +144,22 @@ export function Sky({
 }: {
   atmosphere?: MotionValue<number> | number;
 }) {
+  const { state } = useWeather();
+  const rain = state === "rain";
+  const wind = state === "wind";
+
   return (
     <div className="absolute -inset-x-20 -inset-y-16 overflow-hidden" aria-hidden>
       {/* Day sky */}
       <div className="absolute inset-0 bg-[linear-gradient(to_bottom,#a9d0f2_0%,#cbe4f8_55%,#eef4f9_100%)] opacity-100 transition-opacity duration-1000 dark:opacity-0" />
       {/* Night sky */}
       <div className="absolute inset-0 bg-[linear-gradient(to_bottom,#050b1a_0%,#0c1731_55%,#0a1020_100%)] opacity-0 transition-opacity duration-1000 dark:opacity-100" />
+      {/* Overcast wash — settles over the day sky when it rains */}
+      <div
+        className={`absolute inset-0 bg-[linear-gradient(to_bottom,#8fa3b8_0%,#b3c2d2_55%,#dbe2ea_100%)] transition-opacity duration-[2000ms] ${
+          rain ? "opacity-100 dark:opacity-0" : "opacity-0"
+        }`}
+      />
 
       {/* Starfield (night) — always at full strength */}
       <div className="absolute inset-0 opacity-0 transition-opacity duration-1000 dark:opacity-100">
@@ -152,8 +181,12 @@ export function Sky({
 
       {/* Atmosphere: sun, moon, clouds — recedes while reading */}
       <motion.div style={{ opacity: atmosphere }} className="absolute inset-0">
-        {/* Sun (day) */}
-        <div className="absolute right-[10%] top-[16%] opacity-100 transition-all duration-1000 dark:-translate-y-6 dark:opacity-0">
+        {/* Sun (day) — hides behind the overcast when it rains */}
+        <div
+          className={`absolute right-[10%] top-[16%] transition-all duration-1000 dark:-translate-y-6 dark:opacity-0 ${
+            rain ? "opacity-0" : "opacity-100"
+          }`}
+        >
           <div className="absolute -inset-1/2 rounded-full bg-[#ffdf8e]/50 blur-3xl" />
           <div className="absolute -inset-4 rounded-full bg-[#ffe6a3]/60 blur-xl" />
           <div className="relative h-16 w-16 rounded-full bg-[#fff0c0] md:h-24 md:w-24" />
@@ -177,16 +210,62 @@ export function Sky({
               top: cloud.top,
               width: cloud.width,
               opacity: cloud.opacity,
-              animation: `cloud-drift ${cloud.duration}s linear ${cloud.delay}s infinite`,
+              animation: `cloud-drift ${
+                wind ? Math.round(cloud.duration * 0.3) : cloud.duration
+              }s linear ${cloud.delay}s infinite`,
             }}
           >
             <CloudShape
               variant={cloud.variant}
-              className={`w-full text-white opacity-100 transition-all duration-1000 dark:text-[#aebfe3] dark:opacity-20 ${cloud.blur}`}
+              className={`w-full transition-all duration-1000 dark:text-[#aebfe3] dark:opacity-20 ${
+                rain ? "text-[#a8b8c8]" : "text-white"
+              } ${cloud.blur}`}
             />
           </div>
         ))}
       </motion.div>
+
+      {/* Rain — ambient like the stars, stays even while reading */}
+      <div
+        className={`absolute inset-0 text-[#6e87a3] transition-opacity duration-[1500ms] dark:text-[#54689a] ${
+          rain ? "opacity-100" : "opacity-0"
+        }`}
+      >
+        {rain &&
+          DROPS.map((drop, i) => (
+            <span
+              key={i}
+              className="absolute top-0 w-px bg-gradient-to-b from-transparent to-current"
+              style={{
+                left: `${drop.left}%`,
+                height: drop.height,
+                opacity: drop.opacity,
+                animation: `rain-fall ${drop.duration}s linear ${drop.delay}s infinite`,
+              }}
+            />
+          ))}
+      </div>
+
+      {/* Gust streaks (windy) */}
+      <div
+        className={`absolute inset-0 text-white transition-opacity duration-1000 dark:text-[#aebfe3] ${
+          wind ? "opacity-100" : "opacity-0"
+        }`}
+      >
+        {wind &&
+          GUSTS.map((gust, i) => (
+            <span
+              key={i}
+              className="absolute h-[2px] rounded-full bg-gradient-to-r from-transparent via-current to-transparent"
+              style={{
+                top: `${gust.top}%`,
+                width: `${gust.width}vw`,
+                opacity: gust.opacity,
+                animation: `gust ${gust.duration}s ease-in ${gust.delay}s infinite`,
+              }}
+            />
+          ))}
+      </div>
     </div>
   );
 }

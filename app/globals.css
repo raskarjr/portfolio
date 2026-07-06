@@ -73,6 +73,41 @@ body::after {
   }
 }
 
+@keyframes rain-fall {
+  from {
+    transform: translate3d(0, -15vh, 0);
+  }
+  to {
+    transform: translate3d(-5vw, 115vh, 0);
+  }
+}
+
+@keyframes gust {
+  0% {
+    transform: translateX(-15vw);
+    opacity: 0;
+  }
+  15% {
+    opacity: 1;
+  }
+  85% {
+    opacity: 1;
+  }
+  100% {
+    transform: translateX(115vw);
+    opacity: 0;
+  }
+}
+
+@keyframes tree-sway {
+  from {
+    transform: rotate(-1.6deg);
+  }
+  to {
+    transform: rotate(2.2deg);
+  }
+}
+
 @keyframes twinkle {
   0%,
   100% {

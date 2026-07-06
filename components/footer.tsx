@@ -6,6 +6,14 @@ import { navLinks, site } from "@/lib/site";
 import { LocalTime } from "./local-time";
 import { Magnetic } from "./magnetic";
 import { CloudShape } from "./home/sky";
+import { useWeather, type WeatherState } from "./weather-provider";
+
+const WEATHER_LABELS: Record<WeatherState, string> = {
+  clear: "Clear skies",
+  rain: "Raining",
+  wind: "Windy",
+  night: "Nightfall",
+};
 
 type Tree = { left: number; bottom: number; height: number; type: "pine" | "round" };
 
@@ -28,6 +36,8 @@ const TREES: Tree[] = [
 
 export function Footer() {
   const reduced = useReducedMotion();
+  const weather = useWeather();
+  const windy = weather.state === "wind" && !reduced;
 
   return (
     <footer className="relative overflow-hidden border-t border-line">
@@ -111,7 +121,8 @@ export function Footer() {
           </div>
           <div className="col-span-2 flex flex-col justify-between gap-6 md:items-end">
             <p className="font-mono text-xs text-muted">
-              <LocalTime />
+              <LocalTime /> · {WEATHER_LABELS[weather.state]}
+              {weather.city ? ` over ${weather.city}` : ""}
             </p>
             <p className="max-w-xs text-sm text-muted md:text-right">
               Designing B2B SaaS that treats business goals as design
@@ -189,6 +200,12 @@ export function Footer() {
                 bottom: `${tree.bottom}%`,
                 height: tree.height,
                 width: tree.height * 0.62,
+                transformOrigin: "50% 100%",
+                animation: windy
+                  ? `tree-sway ${1.6 + (i % 4) * 0.35}s ease-in-out ${
+                      i * 0.22
+                    }s infinite alternate`
+                  : undefined,
               }}
             >
               {tree.type === "pine" ? (

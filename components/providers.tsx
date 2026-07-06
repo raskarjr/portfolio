@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { ThemeProvider } from "next-themes";
 import { ReactLenis } from "lenis/react";
+import { WeatherProvider } from "./weather-provider";
 
 function SmoothScroll({ children }: { children: React.ReactNode }) {
   const [reduced, setReduced] = useState(false);
@@ -27,7 +28,9 @@ function SmoothScroll({ children }: { children: React.ReactNode }) {
 export function Providers({ children }: { children: React.ReactNode }) {
   return (
     <ThemeProvider attribute="class" defaultTheme="system" enableSystem>
-      <SmoothScroll>{children}</SmoothScroll>
+      <WeatherProvider>
+        <SmoothScroll>{children}</SmoothScroll>
+      </WeatherProvider>
     </ThemeProvider>
   );
 }
