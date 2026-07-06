@@ -100,13 +100,14 @@ body::after {
   }
 }
 
-/* A short dash travels along the wavy path — the line draws itself */
+/* A dash travels along the doodle path — the line draws itself.
+   Bounds come from per-path CSS vars (dash length … -path length). */
 @keyframes wind-trace {
   from {
-    stroke-dashoffset: 90;
+    stroke-dashoffset: var(--trace-from, 130);
   }
   to {
-    stroke-dashoffset: -370;
+    stroke-dashoffset: var(--trace-to, -400);
   }
 }
 

@@ -45,14 +45,40 @@ const DROPS = Array.from({ length: 70 }, () => ({
   opacity: 0.2 + rand() * 0.4,
 }));
 
-/** Wavy gust strokes for the windy state. */
-const GUSTS = Array.from({ length: 6 }, () => ({
-  top: 6 + rand() * 58,
-  left: rand() * 65,
-  width: 14 + rand() * 9,
-  delay: rand() * 5,
-  duration: 4.2 + rand() * 2.4,
-  opacity: 0.2 + rand() * 0.25,
+/**
+ * Hand-drawn wind doodles: long calligraphic waves, some with the
+ * classic curl loop mid-line or at the tip. `trace` values bracket the
+ * self-drawing dash animation (dash length … -path length).
+ */
+const GUST_PATHS = [
+  // Plain long wave
+  {
+    d: "M2 40 C 60 18, 120 16, 178 30 C 226 41, 276 40, 318 30",
+    from: 130,
+    to: -340,
+  },
+  // Wave with a loop in the middle
+  {
+    d: "M2 46 C 48 30, 96 24, 140 32 c 16 -26, -32 -24, -6 3 C 160 56, 230 56, 318 36",
+    from: 130,
+    to: -420,
+  },
+  // Wave curling into a spiral at the tip
+  {
+    d: "M2 34 C 70 16, 150 18, 214 30 C 258 38, 296 40, 306 28 c 6 -8, -2 -18, -12 -12 c -8 5, -4 16, 8 18",
+    from: 130,
+    to: -400,
+  },
+] as const;
+
+const GUSTS = Array.from({ length: 7 }, (_, i) => ({
+  path: GUST_PATHS[i % GUST_PATHS.length],
+  top: 5 + rand() * 60,
+  left: rand() * 60,
+  width: 17 + rand() * 10,
+  delay: rand() * 6,
+  duration: 5 + rand() * 3,
+  opacity: 0.25 + rand() * 0.25,
 }));
 
 type CloudVariant = "cumulus" | "stratus" | "wisp";
@@ -266,36 +292,25 @@ export function Sky({
               }}
             >
               <svg
-                viewBox="0 0 300 60"
+                viewBox="0 0 320 70"
                 fill="none"
                 className="w-full overflow-visible"
                 style={{ opacity: gust.opacity }}
               >
                 <path
-                  d="M2 32 C 40 12, 84 10, 118 26 C 148 40, 178 44, 208 30 C 232 19, 260 16, 298 24"
+                  d={gust.path.d}
                   stroke="currentColor"
-                  strokeWidth="2.5"
+                  strokeWidth="2"
                   strokeLinecap="round"
-                  style={{
-                    strokeDasharray: "80 520",
-                    strokeDashoffset: 80,
-                    animation: `wind-trace ${gust.duration}s linear ${gust.delay}s infinite`,
-                  }}
-                />
-                <path
-                  d="M2 32 C 40 12, 84 10, 118 26 C 148 40, 178 44, 208 30 C 232 19, 260 16, 298 24"
-                  transform="translate(-10 11) scale(0.92)"
-                  stroke="currentColor"
-                  strokeWidth="1.8"
-                  strokeLinecap="round"
-                  opacity="0.6"
-                  style={{
-                    strokeDasharray: "60 540",
-                    strokeDashoffset: 60,
-                    animation: `wind-trace ${gust.duration}s linear ${
-                      gust.delay + 0.35
-                    }s infinite`,
-                  }}
+                  style={
+                    {
+                      strokeDasharray: `${gust.path.from} 900`,
+                      strokeDashoffset: gust.path.from,
+                      "--trace-from": gust.path.from,
+                      "--trace-to": gust.path.to,
+                      animation: `wind-trace ${gust.duration}s linear ${gust.delay}s infinite`,
+                    } as React.CSSProperties
+                  }
                 />
               </svg>
             </div>
