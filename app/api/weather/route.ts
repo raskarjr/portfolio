@@ -14,7 +14,9 @@ const WINDY_KMH = 20;
 const FALLBACK = { lat: 18.52, lon: 73.86 };
 
 function coord(value: string | null, fallback: number): string {
-  const n = Number(value);
+  // Number(null) and Number("") are 0, not NaN — a missing header must
+  // not read as valid coordinates (0,0 is a windy patch of Atlantic)
+  const n = value === null || value.trim() === "" ? NaN : Number(value);
   // Round to ~11km so nearby visitors share one upstream cache entry
   return (Number.isFinite(n) ? n : fallback).toFixed(1);
 }

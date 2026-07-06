@@ -1,6 +1,6 @@
 "use client";
 
-import { useLayoutEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import {
   motion,
   useMotionValue,
@@ -12,7 +12,7 @@ import {
   type MotionValue,
 } from "motion/react";
 import { site } from "@/lib/site";
-import { useWeather } from "../weather-provider";
+import { useWeather, type WeatherState } from "../weather-provider";
 
 const OFFSCREEN = -9999;
 const INTRO_SEEN_KEY = "raskar-intro-seen";
@@ -41,6 +41,91 @@ const INTRO_DURATION = 2.8;
 const HOLD = 0.57; // fraction of the timeline spent centered
 
 type IntroState = "pending" | "play" | "skip" | "done";
+
+/** How the current sky reads when it's the visitor's real weather. */
+const SKY_NOW: Record<WeatherState, string> = {
+  clear: "it’s all clear",
+  rain: "it’s raining",
+  wind: "the wind is up",
+  night: "night has settled in",
+  storm: "there’s a hurricane", // forecast never says this, but typed anyway
+};
+
+/** …and when they picked it themselves. */
+const SKY_PICKED: Record<WeatherState, string> = {
+  clear: "clear skies",
+  rain: "the rain",
+  wind: "the wind",
+  night: "the night",
+  storm: "the hurricane",
+};
+
+const SKY_OPTIONS: WeatherState[] = ["clear", "rain", "wind", "night", "storm"];
+
+function greetingForHour(h: number) {
+  if (h < 5) return "Up late?";
+  if (h < 12) return "Good morning";
+  if (h < 17) return "Good afternoon";
+  if (h < 21) return "Good evening";
+  return "Good night";
+}
+
+/**
+ * The hero tagline: greets by the visitor's clock, names their live
+ * weather, and hands them the controls — everyone gets to try all
+ * five skies, not just the one they were dealt.
+ */
+function WeatherTagline() {
+  const { state, city, override, setOverride } = useWeather();
+  // Greeting is client-only (visitor's clock); SSR renders "Hello"
+  const [greeting, setGreeting] = useState("Hello");
+  useEffect(() => setGreeting(greetingForHour(new Date().getHours())), []);
+
+  return (
+    <>
+      <p className="max-w-sm text-sm leading-relaxed text-muted md:max-w-md md:text-base">
+        <em className="font-serif italic text-foreground">{greeting}.</em>{" "}
+        {override === "auto" ? (
+          <>
+            Right now {SKY_NOW[state]}
+            {city ? ` over ${city}` : " where you are"} — and this sky knows
+            it.
+          </>
+        ) : (
+          <>You asked for {SKY_PICKED[state]} — the sky obliges.</>
+        )}
+      </p>
+      <p className="mt-4 font-mono text-[11px] uppercase tracking-widest text-muted">
+        <span className="mr-2">Change the weather</span>
+        {SKY_OPTIONS.map((option, i) => (
+          <span key={option} className="whitespace-nowrap">
+            {i > 0 && <span className="mx-1.5 opacity-50">·</span>}
+            <button
+              onClick={() => setOverride(option)}
+              aria-pressed={state === option}
+              className={`underline decoration-dotted underline-offset-4 transition-colors hover:text-accent ${
+                state === option ? "text-accent" : ""
+              }`}
+            >
+              {option}
+            </button>
+          </span>
+        ))}
+        {override !== "auto" && (
+          <span className="whitespace-nowrap">
+            <span className="mx-1.5 opacity-50">·</span>
+            <button
+              onClick={() => setOverride("auto")}
+              className="underline decoration-dotted underline-offset-4 transition-colors hover:text-accent"
+            >
+              yours
+            </button>
+          </span>
+        )}
+      </p>
+    </>
+  );
+}
 
 /**
  * One letter that reacts to cursor proximity:
@@ -339,17 +424,9 @@ export function Hero() {
         style={{ opacity: taglineOpacity }}
         className="relative mx-auto w-full max-w-7xl px-5 pt-14 md:px-8 md:pt-20"
       >
-        <motion.p
-          initial={false}
-          {...chrome(0.35)}
-          className="max-w-xs text-sm leading-relaxed text-muted md:max-w-sm md:text-base"
-        >
-          Product designer, seeing design{" "}
-          <em className="font-serif italic text-foreground">
-            through the lens of business
-          </em>
-          &nbsp;— function first, delight always.
-        </motion.p>
+        <motion.div initial={false} {...chrome(0.35)}>
+          <WeatherTagline />
+        </motion.div>
       </motion.div>
 
       {/* Name — splash-centered at first, then glides home; above the curtain */}
