@@ -81,6 +81,15 @@ const GUSTS = Array.from({ length: 7 }, (_, i) => ({
   opacity: 0.25 + rand() * 0.25,
 }));
 
+/** Snowflakes — slow, drifting, unbothered. */
+const FLAKES = Array.from({ length: 55 }, () => ({
+  left: rand() * 104 - 2,
+  size: 2 + rand() * 2.5,
+  delay: rand() * 9,
+  duration: 8 + rand() * 7,
+  opacity: 0.45 + rand() * 0.45,
+}));
+
 type CloudVariant = "cumulus" | "stratus" | "wisp";
 
 type CloudSpec = {
@@ -175,6 +184,7 @@ export function Sky({
   const rain = state === "rain";
   const wind = state === "wind";
   const storm = state === "storm";
+  const snow = state === "snow";
   const gusty = wind || storm;
   const pouring = rain || storm;
   // Clouds race in a storm, hurry in wind, drift otherwise
@@ -191,6 +201,12 @@ export function Sky({
       <div
         className={`absolute inset-0 bg-[linear-gradient(to_bottom,#8fa3b8_0%,#b3c2d2_55%,#dbe2ea_100%)] transition-opacity duration-[2000ms] ${
           rain ? "opacity-100 dark:opacity-0" : "opacity-0"
+        }`}
+      />
+      {/* Snow wash — pale, hushed, flat light */}
+      <div
+        className={`absolute inset-0 bg-[linear-gradient(to_bottom,#b6c2ce_0%,#ccd6df_55%,#e6ebf0_100%)] transition-opacity duration-[2000ms] ${
+          snow ? "opacity-100 dark:opacity-0" : "opacity-0"
         }`}
       />
       {/* Storm wash — heavier, darker, means business */}
@@ -220,10 +236,10 @@ export function Sky({
 
       {/* Atmosphere: sun, moon, clouds — recedes while reading */}
       <motion.div style={{ opacity: atmosphere }} className="absolute inset-0">
-        {/* Sun (day) — hides behind the overcast when it rains or storms */}
+        {/* Sun (day) — hides whenever anything is falling from the sky */}
         <div
           className={`absolute right-[10%] top-[16%] transition-all duration-1000 dark:-translate-y-6 dark:opacity-0 ${
-            pouring ? "opacity-0" : "opacity-100"
+            pouring || snow ? "opacity-0" : "opacity-100"
           }`}
         >
           <div className="absolute -inset-1/2 rounded-full bg-[#ffdf8e]/50 blur-3xl" />
@@ -287,6 +303,28 @@ export function Sky({
                 animation: `${storm ? "rain-fall-storm" : "rain-fall"} ${
                   drop.duration * (storm ? 0.55 : 1)
                 }s linear ${drop.delay}s infinite`,
+              }}
+            />
+          ))}
+      </div>
+
+      {/* Snow — same ambient layer as rain, at a gentler pace */}
+      <div
+        className={`absolute inset-0 transition-opacity duration-[2000ms] ${
+          snow ? "opacity-100" : "opacity-0"
+        }`}
+      >
+        {snow &&
+          FLAKES.map((flake, i) => (
+            <span
+              key={i}
+              className="absolute top-0 rounded-full bg-white blur-[0.5px]"
+              style={{
+                left: `${flake.left}%`,
+                width: flake.size,
+                height: flake.size,
+                opacity: flake.opacity,
+                animation: `snow-fall ${flake.duration}s linear ${flake.delay}s infinite`,
               }}
             />
           ))}

@@ -8,8 +8,8 @@ const OPTIONS: Array<WeatherState | "auto"> = [
   "clear",
   "rain",
   "wind",
-  "night",
   "storm",
+  "snow",
 ];
 
 /**

@@ -10,20 +10,28 @@ import {
 import { useTheme } from "next-themes";
 import { WeatherDevTool } from "./weather-dev-tool";
 
-/** "storm" is a just-for-fun state — only reachable via the dev tool
-    or ?weather=storm, never returned by the forecast API. */
-export type WeatherState = "clear" | "rain" | "wind" | "night" | "storm";
+/** Weather is one axis; night/day is the theme axis, handled
+    separately. "storm" is just-for-fun — pickable, never forecast. */
+export type WeatherState = "clear" | "rain" | "wind" | "storm" | "snow";
 
-type Weather = { state: WeatherState; city: string | null };
+type Weather = { state: WeatherState; night: boolean; city: string | null };
 
-type WeatherContextValue = Weather & {
-  /** Dev-tool override; "auto" follows the real forecast. */
+type WeatherContextValue = {
+  /** The sky currently showing (override wins over forecast). */
+  state: WeatherState;
+  /** The visitor's real forecast, regardless of override. */
+  forecast: WeatherState;
+  night: boolean;
+  city: string | null;
+  /** Visitor/dev override; "auto" follows the real forecast. */
   override: WeatherState | "auto";
   setOverride: (value: WeatherState | "auto") => void;
 };
 
 const WeatherContext = createContext<WeatherContextValue>({
   state: "clear",
+  forecast: "clear",
+  night: false,
   city: null,
   override: "auto",
   setOverride: () => {},
@@ -36,7 +44,7 @@ export function useWeather() {
   return useContext(WeatherContext);
 }
 
-const STATES: WeatherState[] = ["clear", "rain", "wind", "night", "storm"];
+const STATES: WeatherState[] = ["clear", "rain", "wind", "storm", "snow"];
 
 /**
  * Resolves the visitor's weather once per load: geo comes from Vercel's
@@ -50,30 +58,31 @@ const STATES: WeatherState[] = ["clear", "rain", "wind", "night", "storm"];
 export function WeatherProvider({ children }: { children: ReactNode }) {
   const [weather, setWeather] = useState<Weather>({
     state: "clear",
+    night: false,
     city: null,
   });
   const [resolved, setResolved] = useState(false);
   const [override, setOverride] = useState<WeatherState | "auto">("auto");
   const { setTheme } = useTheme();
 
-  const active: Weather =
-    override === "auto" ? weather : { state: override, city: null };
-  const activeResolved = resolved || override !== "auto";
+  const activeState = override === "auto" ? weather.state : override;
 
   useEffect(() => {
     const forced = new URLSearchParams(window.location.search).get("weather");
     if (forced && STATES.includes(forced as WeatherState)) {
-      setWeather({ state: forced as WeatherState, city: null });
-      setResolved(true);
-      return;
+      setOverride(forced as WeatherState);
     }
 
     let cancelled = false;
-    fetch("/api/weather")
+    fetch("/api/weather", { cache: "no-store" })
       .then((r) => r.json())
       .then((data) => {
         if (!cancelled && STATES.includes(data?.state)) {
-          setWeather({ state: data.state, city: data.city ?? null });
+          setWeather({
+            state: data.state,
+            night: data.night === true,
+            city: data.city ?? null,
+          });
         }
       })
       .catch(() => {
@@ -87,10 +96,11 @@ export function WeatherProvider({ children }: { children: ReactNode }) {
     };
   }, []);
 
+  // Night follows the visitor's real sun, never the weather override
   useEffect(() => {
-    if (!activeResolved) return;
+    if (!resolved) return;
     const stored = localStorage.getItem("theme");
-    if (active.state === "night") {
+    if (weather.night) {
       if (!stored || stored === "system") {
         setTheme("dark");
         localStorage.setItem(WEATHER_THEME_FLAG, "1");
@@ -100,10 +110,19 @@ export function WeatherProvider({ children }: { children: ReactNode }) {
       localStorage.removeItem(WEATHER_THEME_FLAG);
       setTheme("system");
     }
-  }, [activeResolved, active.state, setTheme]);
+  }, [resolved, weather.night, setTheme]);
 
   return (
-    <WeatherContext.Provider value={{ ...active, override, setOverride }}>
+    <WeatherContext.Provider
+      value={{
+        state: activeState,
+        forecast: weather.state,
+        night: weather.night,
+        city: weather.city,
+        override,
+        setOverride,
+      }}
+    >
       {children}
       {process.env.NODE_ENV === "development" && <WeatherDevTool />}
     </WeatherContext.Provider>

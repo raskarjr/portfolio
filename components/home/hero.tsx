@@ -42,25 +42,16 @@ const HOLD = 0.57; // fraction of the timeline spent centered
 
 type IntroState = "pending" | "play" | "skip" | "done";
 
-/** How the current sky reads when it's the visitor's real weather. */
-const SKY_NOW: Record<WeatherState, string> = {
-  clear: "it’s all clear",
-  rain: "it’s raining",
-  wind: "the wind is up",
-  night: "night has settled in",
-  storm: "there’s a hurricane", // forecast never says this, but typed anyway
-};
-
-/** …and when they picked it themselves. */
-const SKY_PICKED: Record<WeatherState, string> = {
-  clear: "clear skies",
+/** The weather phrase that carries the secret — click it, get the next sky. */
+const SKY_PHRASES: Record<WeatherState, string> = {
+  clear: "the clear skies",
   rain: "the rain",
   wind: "the wind",
-  night: "the night",
   storm: "the hurricane",
+  snow: "the snow",
 };
 
-const SKY_OPTIONS: WeatherState[] = ["clear", "rain", "wind", "night", "storm"];
+const SKY_CYCLE: WeatherState[] = ["clear", "rain", "wind", "storm", "snow"];
 
 function greetingForHour(h: number) {
   if (h < 5) return "Up late?";
@@ -71,59 +62,41 @@ function greetingForHour(h: number) {
 }
 
 /**
- * The hero tagline: greets by the visitor's clock, names their live
- * weather, and hands them the controls — everyone gets to try all
- * five skies, not just the one they were dealt.
+ * The hero tagline: greets by the visitor's clock and mentions their
+ * live weather in passing. The weather phrase itself is the control —
+ * each click quietly cycles to the next sky, and cycling past the
+ * visitor's real forecast hands the weather back to nature.
  */
 function WeatherTagline() {
-  const { state, city, override, setOverride } = useWeather();
+  const { state, forecast, city, override, setOverride } = useWeather();
   // Greeting is client-only (visitor's clock); SSR renders "Hello"
   const [greeting, setGreeting] = useState("Hello");
   useEffect(() => setGreeting(greetingForHour(new Date().getHours())), []);
 
+  const next = SKY_CYCLE[(SKY_CYCLE.indexOf(state) + 1) % SKY_CYCLE.length];
+
+  const skyLink = (
+    <button
+      onClick={() => setOverride(next === forecast ? "auto" : next)}
+      title="A different sky, perhaps?"
+      className="underline decoration-dotted underline-offset-4 transition-colors hover:text-accent"
+    >
+      {SKY_PHRASES[state]}
+    </button>
+  );
+
   return (
-    <>
-      <p className="max-w-sm text-sm leading-relaxed text-muted md:max-w-md md:text-base">
-        <em className="font-serif italic text-foreground">{greeting}.</em>{" "}
-        {override === "auto" ? (
-          <>
-            Right now {SKY_NOW[state]}
-            {city ? ` over ${city}` : " where you are"} — and this sky knows
-            it.
-          </>
-        ) : (
-          <>You asked for {SKY_PICKED[state]} — the sky obliges.</>
-        )}
-      </p>
-      <p className="mt-4 font-mono text-[11px] uppercase tracking-widest text-muted">
-        <span className="mr-2">Change the weather</span>
-        {SKY_OPTIONS.map((option, i) => (
-          <span key={option} className="whitespace-nowrap">
-            {i > 0 && <span className="mx-1.5 opacity-50">·</span>}
-            <button
-              onClick={() => setOverride(option)}
-              aria-pressed={state === option}
-              className={`underline decoration-dotted underline-offset-4 transition-colors hover:text-accent ${
-                state === option ? "text-accent" : ""
-              }`}
-            >
-              {option}
-            </button>
-          </span>
-        ))}
-        {override !== "auto" && (
-          <span className="whitespace-nowrap">
-            <span className="mx-1.5 opacity-50">·</span>
-            <button
-              onClick={() => setOverride("auto")}
-              className="underline decoration-dotted underline-offset-4 transition-colors hover:text-accent"
-            >
-              yours
-            </button>
-          </span>
-        )}
-      </p>
-    </>
+    <p className="max-w-sm text-sm leading-relaxed text-muted md:max-w-md md:text-base">
+      <em className="font-serif italic text-foreground">{greeting}.</em>{" "}
+      {override === "auto" ? (
+        <>
+          Enjoying {skyLink}
+          {city ? ` over ${city}` : ""}?
+        </>
+      ) : (
+        <>How about {skyLink} instead?</>
+      )}
+    </p>
   );
 }
 

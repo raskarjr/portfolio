@@ -1,12 +1,14 @@
 import { NextRequest, NextResponse } from "next/server";
 
-export type WeatherState = "clear" | "rain" | "wind" | "night";
+export type WeatherState = "clear" | "rain" | "wind" | "snow";
 
-/** WMO codes that read as precipitation: drizzle, rain, snow, showers, thunder. */
+/** WMO codes that read as rain: drizzle, rain, showers, thunder. */
 const RAIN_CODES = new Set([
-  51, 53, 55, 56, 57, 61, 63, 65, 66, 67, 71, 73, 75, 77, 80, 81, 82, 85, 86,
-  95, 96, 99,
+  51, 53, 55, 56, 57, 61, 63, 65, 66, 67, 80, 81, 82, 95, 96, 99,
 ]);
+
+/** WMO codes for snow: snowfall, snow grains, snow showers. */
+const SNOW_CODES = new Set([71, 73, 75, 77, 85, 86]);
 
 const WINDY_KMH = 20;
 
@@ -36,17 +38,23 @@ export async function GET(req: NextRequest) {
     const data = await res.json();
     const current = data?.current ?? {};
 
+    // Weather and night are separate axes: night drives the theme,
+    // weather drives the sky effects — a rainy night is both.
     let state: WeatherState = "clear";
-    if (current.is_day === 0) state = "night";
+    if (SNOW_CODES.has(current.weather_code)) state = "snow";
     else if (RAIN_CODES.has(current.weather_code)) state = "rain";
     else if (current.wind_speed_10m >= WINDY_KMH) state = "wind";
 
     return NextResponse.json(
-      { state, city },
+      { state, night: current.is_day === 0, city },
       { headers: { "cache-control": "private, max-age=600" } }
     );
   } catch {
     // Weather is decoration — never let it break the page
-    return NextResponse.json({ state: "clear" as WeatherState, city: null });
+    return NextResponse.json({
+      state: "clear" as WeatherState,
+      night: false,
+      city: null,
+    });
   }
 }

@@ -120,6 +120,25 @@ body::after {
   }
 }
 
+/* Snow meanders down, swaying as it goes */
+@keyframes snow-fall {
+  0% {
+    transform: translate3d(0, -8vh, 0);
+  }
+  25% {
+    transform: translate3d(2.2vw, 23vh, 0);
+  }
+  50% {
+    transform: translate3d(-1.6vw, 54vh, 0);
+  }
+  75% {
+    transform: translate3d(1.8vw, 85vh, 0);
+  }
+  100% {
+    transform: translate3d(-0.8vw, 112vh, 0);
+  }
+}
+
 /* Storm rain flies nearly sideways */
 @keyframes rain-fall-storm {
   from {

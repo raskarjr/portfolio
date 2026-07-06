@@ -12,8 +12,8 @@ const WEATHER_LABELS: Record<WeatherState, string> = {
   clear: "Clear skies",
   rain: "Raining",
   wind: "Windy",
-  night: "Nightfall",
   storm: "Hurricane",
+  snow: "Snowing",
 };
 
 type Tree = { left: number; bottom: number; height: number; type: "pine" | "round" };
