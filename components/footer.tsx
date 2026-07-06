@@ -130,7 +130,6 @@ export function Footer() {
           <div className="col-span-2 flex flex-col justify-between gap-6 md:items-end">
             <p className="font-mono text-xs text-muted">
               <LocalTime /> · {WEATHER_LABELS[weather.state]}
-              {weather.city ? ` over ${weather.city}` : ""}
             </p>
             <p className="max-w-xs text-sm text-muted md:text-right">
               Designing B2B SaaS that treats business goals as design

@@ -10,29 +10,22 @@ import {
 import { useTheme } from "next-themes";
 import { WeatherDevTool } from "./weather-dev-tool";
 
-/** Weather is one axis; night/day is the theme axis, handled
-    separately. "storm" is just-for-fun — pickable, never forecast. */
+/** Weather is one axis — a toy the visitor plays with, clear by
+    default. Night/day is the theme axis, set by the visitor's clock. */
 export type WeatherState = "clear" | "rain" | "wind" | "storm" | "snow";
 
-type Weather = { state: WeatherState; night: boolean; city: string | null };
-
 type WeatherContextValue = {
-  /** The sky currently showing (override wins over forecast). */
+  /** The sky currently showing. */
   state: WeatherState;
-  /** The visitor's real forecast, regardless of override. */
-  forecast: WeatherState;
   night: boolean;
-  city: string | null;
-  /** Visitor/dev override; "auto" follows the real forecast. */
+  /** Visitor/dev override; "auto" means the default clear sky. */
   override: WeatherState | "auto";
   setOverride: (value: WeatherState | "auto") => void;
 };
 
 const WeatherContext = createContext<WeatherContextValue>({
   state: "clear",
-  forecast: "clear",
   night: false,
-  city: null,
   override: "auto",
   setOverride: () => {},
 });
@@ -46,26 +39,23 @@ export function useWeather() {
 
 const STATES: WeatherState[] = ["clear", "rain", "wind", "storm", "snow"];
 
+/** Night by the visitor's own clock — no location involved. */
+const NIGHT_FROM = 19;
+const NIGHT_UNTIL = 6;
+
 /**
- * Resolves the visitor's weather once per load: geo comes from Vercel's
- * IP headers server-side, conditions from Open-Meteo. `?weather=rain`
- * (or clear/wind/night) forces a state for previewing.
- *
- * Night mirrors the visitor's actual sky by switching the theme to dark —
- * but only if they've never chosen a theme themselves; an explicit
- * preference always wins.
+ * The sky starts clear; visitors change it themselves (the tagline
+ * link, ?weather=rain, or the dev tool). Night comes from the
+ * visitor's clock and switches the theme to dark — but only if they've
+ * never chosen a theme; an explicit preference always wins.
  */
 export function WeatherProvider({ children }: { children: ReactNode }) {
-  const [weather, setWeather] = useState<Weather>({
-    state: "clear",
-    night: false,
-    city: null,
-  });
+  const [night, setNight] = useState(false);
   const [resolved, setResolved] = useState(false);
   const [override, setOverride] = useState<WeatherState | "auto">("auto");
   const { setTheme } = useTheme();
 
-  const activeState = override === "auto" ? weather.state : override;
+  const activeState = override === "auto" ? "clear" : override;
 
   useEffect(() => {
     const forced = new URLSearchParams(window.location.search).get("weather");
@@ -73,27 +63,9 @@ export function WeatherProvider({ children }: { children: ReactNode }) {
       setOverride(forced as WeatherState);
     }
 
-    let cancelled = false;
-    fetch("/api/weather", { cache: "no-store" })
-      .then((r) => r.json())
-      .then((data) => {
-        if (!cancelled && STATES.includes(data?.state)) {
-          setWeather({
-            state: data.state,
-            night: data.night === true,
-            city: data.city ?? null,
-          });
-        }
-      })
-      .catch(() => {
-        // Decoration only — stay on clear skies
-      })
-      .finally(() => {
-        if (!cancelled) setResolved(true);
-      });
-    return () => {
-      cancelled = true;
-    };
+    const hour = new Date().getHours();
+    setNight(hour >= NIGHT_FROM || hour < NIGHT_UNTIL);
+    setResolved(true);
   }, []);
 
   // Tag the document so CSS can retune ink contrast per sky
@@ -102,11 +74,11 @@ export function WeatherProvider({ children }: { children: ReactNode }) {
     document.documentElement.dataset.weather = activeState;
   }, [activeState]);
 
-  // Night follows the visitor's real sun, never the weather override
+  // Night follows the visitor's clock, never the weather override
   useEffect(() => {
     if (!resolved) return;
     const stored = localStorage.getItem("theme");
-    if (weather.night) {
+    if (night) {
       if (!stored || stored === "system") {
         setTheme("dark");
         localStorage.setItem(WEATHER_THEME_FLAG, "1");
@@ -116,18 +88,11 @@ export function WeatherProvider({ children }: { children: ReactNode }) {
       localStorage.removeItem(WEATHER_THEME_FLAG);
       setTheme("system");
     }
-  }, [resolved, weather.night, setTheme]);
+  }, [resolved, night, setTheme]);
 
   return (
     <WeatherContext.Provider
-      value={{
-        state: activeState,
-        forecast: weather.state,
-        night: weather.night,
-        city: weather.city,
-        override,
-        setOverride,
-      }}
+      value={{ state: activeState, night, override, setOverride }}
     >
       {children}
       {process.env.NODE_ENV === "development" && <WeatherDevTool />}

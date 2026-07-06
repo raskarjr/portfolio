@@ -47,6 +47,30 @@ const SKY_CYCLE: WeatherState[] = ["clear", "rain", "wind", "storm", "snow"];
 /** One quip per sky; the underlined phrase is the secret control. */
 type Quip = { pre: string; link: string; post: string };
 
+/** The default sky, minding its own business. */
+const CLEAR_QUIP: Quip = {
+  pre: "",
+  link: "The sky’s clear",
+  post: " — almost showing off.",
+};
+
+/** What you did to it. */
+const PICKED_QUIPS: Record<WeatherState, Quip> = {
+  clear: { pre: "", link: "Clear skies", post: ", as requested." },
+  rain: { pre: "You brought ", link: "the rain", post: ". Very moody." },
+  wind: {
+    pre: "You summoned ",
+    link: "the wind",
+    post: ". Hold on to your hat.",
+  },
+  storm: {
+    pre: "",
+    link: "A hurricane",
+    post: ". You did this to my name.",
+  },
+  snow: { pre: "Ah, ", link: "snow", post: ". It always settles here." },
+};
+
 function greetingForHour(h: number) {
   if (h < 5) return "Up late?";
   if (h < 12) return "Good morning";
@@ -56,75 +80,26 @@ function greetingForHour(h: number) {
 }
 
 /**
- * The hero tagline: greets by the visitor's clock and mentions their
- * live weather in passing. The weather phrase itself is the control —
- * each click quietly cycles to the next sky, and cycling past the
- * visitor's real forecast hands the weather back to nature.
+ * The hero tagline: greets by the visitor's clock and mentions the
+ * sky in passing. The weather phrase itself is the control — each
+ * click quietly cycles to the next sky, and cycling past clear hands
+ * the sky back to its default.
  */
 function WeatherTagline() {
-  const { state, forecast, city, override, setOverride } = useWeather();
+  const { state, override, setOverride } = useWeather();
   // Greeting is client-only (visitor's clock); SSR renders "Hello"
   const [greeting, setGreeting] = useState("Hello");
   useEffect(() => setGreeting(greetingForHour(new Date().getHours())), []);
 
   const next = SKY_CYCLE[(SKY_CYCLE.indexOf(state) + 1) % SKY_CYCLE.length];
-  const place = city ? ` over ${city}` : "";
-
-  // What the sky is doing on its own…
-  const autoQuips: Record<WeatherState, Quip> = {
-    clear: {
-      pre: "",
-      link: "The sky’s clear",
-      post: `${place} — almost showing off.`,
-    },
-    rain: {
-      pre: "It’s ",
-      link: "raining",
-      post: `${place}, so it rains here too.`,
-    },
-    wind: {
-      pre: "It’s ",
-      link: "windy",
-      post: `${place}. Mind the trees below.`,
-    },
-    snow: {
-      pre: "It’s ",
-      link: "snowing",
-      post: `${place} — in here as well.`,
-    },
-    // The forecast never says this, but just in case:
-    storm: {
-      pre: "There’s ",
-      link: "a hurricane",
-      post: `${place}?! Stay safe out there.`,
-    },
-  };
-
-  // …and what you did to it.
-  const pickedQuips: Record<WeatherState, Quip> = {
-    clear: { pre: "", link: "Clear skies", post: ", as requested." },
-    rain: { pre: "You brought ", link: "the rain", post: ". Very moody." },
-    wind: {
-      pre: "You summoned ",
-      link: "the wind",
-      post: ". Hold on to your hat.",
-    },
-    storm: {
-      pre: "",
-      link: "A hurricane",
-      post: ". You did this to my name.",
-    },
-    snow: { pre: "Ah, ", link: "snow", post: ". It always settles here." },
-  };
-
-  const quip = (override === "auto" ? autoQuips : pickedQuips)[state];
+  const quip = override === "auto" ? CLEAR_QUIP : PICKED_QUIPS[state];
 
   return (
     <p className="max-w-sm text-sm leading-relaxed text-muted md:max-w-md md:text-base">
       <em className="font-serif italic text-foreground">{greeting}.</em>{" "}
       {quip.pre}
       <button
-        onClick={() => setOverride(next === forecast ? "auto" : next)}
+        onClick={() => setOverride(next === "clear" ? "auto" : next)}
         title="A different sky, perhaps?"
         className="underline decoration-dotted underline-offset-4 transition-colors hover:text-accent"
       >
