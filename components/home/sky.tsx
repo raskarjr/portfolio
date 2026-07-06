@@ -45,13 +45,14 @@ const DROPS = Array.from({ length: 70 }, () => ({
   opacity: 0.2 + rand() * 0.4,
 }));
 
-/** Horizontal gusts for the windy state. */
-const GUSTS = Array.from({ length: 5 }, () => ({
-  top: 8 + rand() * 55,
-  width: 9 + rand() * 10,
-  delay: rand() * 4,
-  duration: 2.6 + rand() * 2,
-  opacity: 0.25 + rand() * 0.3,
+/** Wavy gust strokes for the windy state. */
+const GUSTS = Array.from({ length: 6 }, () => ({
+  top: 6 + rand() * 58,
+  left: rand() * 65,
+  width: 14 + rand() * 9,
+  delay: rand() * 5,
+  duration: 4.2 + rand() * 2.4,
+  opacity: 0.2 + rand() * 0.25,
 }));
 
 type CloudVariant = "cumulus" | "stratus" | "wisp";
@@ -246,24 +247,58 @@ export function Sky({
           ))}
       </div>
 
-      {/* Gust streaks (windy) */}
+      {/* Gust strokes (windy) — wavy lines tracing themselves, not meteors */}
       <div
-        className={`absolute inset-0 text-white transition-opacity duration-1000 dark:text-[#aebfe3] ${
+        className={`absolute inset-0 text-white transition-opacity duration-1000 dark:text-[#8fa2cc] ${
           wind ? "opacity-100" : "opacity-0"
         }`}
       >
         {wind &&
           GUSTS.map((gust, i) => (
-            <span
+            <div
               key={i}
-              className="absolute h-[2px] rounded-full bg-gradient-to-r from-transparent via-current to-transparent"
+              className="absolute"
               style={{
                 top: `${gust.top}%`,
+                left: `${gust.left}%`,
                 width: `${gust.width}vw`,
-                opacity: gust.opacity,
-                animation: `gust ${gust.duration}s ease-in ${gust.delay}s infinite`,
+                animation: `gust-drift ${gust.duration}s ease-in-out ${gust.delay}s infinite`,
               }}
-            />
+            >
+              <svg
+                viewBox="0 0 300 60"
+                fill="none"
+                className="w-full overflow-visible"
+                style={{ opacity: gust.opacity }}
+              >
+                <path
+                  d="M2 32 C 40 12, 84 10, 118 26 C 148 40, 178 44, 208 30 C 232 19, 260 16, 298 24"
+                  stroke="currentColor"
+                  strokeWidth="2.5"
+                  strokeLinecap="round"
+                  style={{
+                    strokeDasharray: "80 520",
+                    strokeDashoffset: 80,
+                    animation: `wind-trace ${gust.duration}s linear ${gust.delay}s infinite`,
+                  }}
+                />
+                <path
+                  d="M2 32 C 40 12, 84 10, 118 26 C 148 40, 178 44, 208 30 C 232 19, 260 16, 298 24"
+                  transform="translate(-10 11) scale(0.92)"
+                  stroke="currentColor"
+                  strokeWidth="1.8"
+                  strokeLinecap="round"
+                  opacity="0.6"
+                  style={{
+                    strokeDasharray: "60 540",
+                    strokeDashoffset: 60,
+                    animation: `wind-trace ${gust.duration}s linear ${
+                      gust.delay + 0.35
+                    }s infinite`,
+                  }}
+                />
+              </svg>
+            </div>
           ))}
       </div>
     </div>

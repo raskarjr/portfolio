@@ -82,20 +82,31 @@ body::after {
   }
 }
 
-@keyframes gust {
+/* The whole gust drifts a little with the clouds and breathes in/out */
+@keyframes gust-drift {
   0% {
-    transform: translateX(-15vw);
+    transform: translateX(-2vw);
     opacity: 0;
   }
-  15% {
+  18% {
     opacity: 1;
   }
-  85% {
+  72% {
     opacity: 1;
   }
   100% {
-    transform: translateX(115vw);
+    transform: translateX(9vw);
     opacity: 0;
+  }
+}
+
+/* A short dash travels along the wavy path — the line draws itself */
+@keyframes wind-trace {
+  from {
+    stroke-dashoffset: 90;
+  }
+  to {
+    stroke-dashoffset: -370;
   }
 }
 
