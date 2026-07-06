@@ -17,6 +17,18 @@ import { useWeather } from "../weather-provider";
 const OFFSCREEN = -9999;
 const INTRO_SEEN_KEY = "raskar-intro-seen";
 
+/** Storm: letters shoved out of alignment, keyed by global letter index.
+    Everything else just leans — these few actually give way. */
+const STORM_SHIFTS: Record<number, { y: number; rotate: number }> = {
+  4: { y: -5, rotate: -7 }, // j — which also loses its dot
+  6: { y: 6, rotate: 4 }, // second e of Abhijeet
+  11: { y: -6, rotate: 5 }, // k of Raskar
+};
+
+/** Clip boundary between a letter's tittle (the i/j dot) and its stem,
+    as a fraction of the line box. Tuned for General Sans. */
+const DOT_CLIP = 36;
+
 /**
  * Splash timeline (single 2.8s clock, all keyframed together):
  *   0.00 – 1.60s  name centered on a blank curtain, letters mask-reveal
@@ -81,10 +93,8 @@ function ProximityLetter({
   useMotionValueEvent(mouseX, "change", react);
   useMotionValueEvent(mouseY, "change", react);
 
-  // Deterministic per-letter chaos: how far, how high, how much spin
-  const flyX = 550 + ((stormIndex * 137) % 450);
-  const flyY = -(90 + ((stormIndex * 89) % 170));
-  const spin = 45 + ((stormIndex * 61) % 130);
+  const shift = STORM_SHIFTS[stormIndex];
+  const dotted = storm && (letter === "i" || letter === "j");
 
   return (
     <span
@@ -100,37 +110,82 @@ function ProximityLetter({
         transition={{ duration: 0.9, delay, ease: [0.22, 1, 0.36, 1] }}
         className="inline-block"
       >
-        {/* Storm layer: strain, rip away, then sheepishly reassemble */}
+        {/* Storm layer: every letter leans with the gusts; a marked few
+            get shoved out of the baseline and stay there. */}
         <motion.span
           className="inline-block"
           animate={
             storm
               ? {
-                  x: [0, 14, flyX, flyX, 0, 0],
-                  y: [0, -8, flyY, flyY, 0, 0],
-                  rotate: [0, -5, spin, spin, 0, 0],
-                  opacity: [1, 1, 0, 0, 0, 1],
+                  skewX: [0, -9, -3, -12, -5, 0],
+                  y: shift ? shift.y : 0,
+                  rotate: shift ? shift.rotate : 0,
                 }
-              : { x: 0, y: 0, rotate: 0, opacity: 1 }
+              : { skewX: 0, y: 0, rotate: 0 }
           }
           transition={
             storm
               ? {
-                  duration: 5.2,
-                  times: [0, 0.1, 0.34, 0.55, 0.552, 0.78],
-                  delay: stormIndex * 0.14,
-                  repeat: Infinity,
-                  ease: "easeIn",
+                  skewX: {
+                    duration: 3.4,
+                    repeat: Infinity,
+                    ease: "easeInOut",
+                    delay: stormIndex * 0.07,
+                  },
+                  y: {
+                    type: "spring",
+                    stiffness: 140,
+                    damping: 9,
+                    delay: 1.2,
+                  },
+                  rotate: {
+                    type: "spring",
+                    stiffness: 140,
+                    damping: 9,
+                    delay: 1.2,
+                  },
                 }
               : { duration: 0.5 }
           }
         >
-          <motion.span
-            className="inline-block"
-            style={serif ? { y: lift } : { fontVariationSettings }}
-          >
-            {letter}
-          </motion.span>
+          {dotted ? (
+            <span className="relative inline-block">
+              {/* Stem stays put… */}
+              <span
+                className="inline-block"
+                style={{ clipPath: `inset(${DOT_CLIP}% 0 0 0)` }}
+              >
+                {letter}
+              </span>
+              {/* …but the tittle gets blown clean off, then sneaks back */}
+              <motion.span
+                className="absolute inset-0"
+                style={{ clipPath: `inset(0 0 ${100 - DOT_CLIP}% 0)` }}
+                animate={{
+                  x: [0, 0, 8, 260, 260, 0, 0],
+                  y: [0, 0, -10, -90, -90, 0, 0],
+                  rotate: [0, 0, 14, 70, 70, 0, 0],
+                  opacity: [1, 1, 1, 0, 0, 0, 1],
+                }}
+                transition={{
+                  duration: 9,
+                  times: [0, 0.3, 0.34, 0.48, 0.88, 0.885, 1],
+                  delay: 2 + (stormIndex % 4) * 0.7,
+                  repeat: Infinity,
+                  ease: "easeIn",
+                }}
+              >
+                {letter}
+              </motion.span>
+            </span>
+          ) : (
+            <motion.span
+              className="inline-block"
+              style={serif ? { y: lift } : { fontVariationSettings }}
+            >
+              {letter}
+            </motion.span>
+          )}
         </motion.span>
       </motion.span>
     </span>
