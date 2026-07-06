@@ -26,8 +26,9 @@ const STORM_SHIFTS: Record<number, { y: number; rotate: number }> = {
 };
 
 /** Clip boundary between a letter's tittle (the i/j dot) and its stem,
-    as a fraction of the line box. Tuned for General Sans. */
-const DOT_CLIP = 36;
+    as a % of the line box. Measured for General Sans at leading 0.95:
+    dot ink ends ~18%, stem ink starts ~28% — 22% sits mid-gap. */
+const DOT_CLIP = 22;
 
 /**
  * Splash timeline (single 2.8s clock, all keyframed together):
@@ -95,6 +96,9 @@ function ProximityLetter({
 
   const shift = STORM_SHIFTS[stormIndex];
   const dotted = storm && (letter === "i" || letter === "j");
+  // Well past any viewport edge — the dot leaves the screen for good
+  const flyOff =
+    typeof window === "undefined" ? 2400 : window.innerWidth * 1.2;
 
   return (
     <span
@@ -157,21 +161,20 @@ function ProximityLetter({
               >
                 {letter}
               </span>
-              {/* …but the tittle gets blown clean off, then sneaks back */}
+              {/* …but the tittle gets blown clean off the screen — once.
+                  It only comes back when the weather does. */}
               <motion.span
                 className="absolute inset-0"
                 style={{ clipPath: `inset(0 0 ${100 - DOT_CLIP}% 0)` }}
                 animate={{
-                  x: [0, 0, 8, 260, 260, 0, 0],
-                  y: [0, 0, -10, -90, -90, 0, 0],
-                  rotate: [0, 0, 14, 70, 70, 0, 0],
-                  opacity: [1, 1, 1, 0, 0, 0, 1],
+                  x: [0, 10, flyOff],
+                  y: [0, -16, -320],
+                  rotate: [0, 18, 100],
                 }}
                 transition={{
-                  duration: 9,
-                  times: [0, 0.3, 0.34, 0.48, 0.88, 0.885, 1],
-                  delay: 2 + (stormIndex % 4) * 0.7,
-                  repeat: Infinity,
+                  duration: 2.6,
+                  times: [0, 0.2, 1],
+                  delay: 2.2 + (stormIndex % 4) * 0.8,
                   ease: "easeIn",
                 }}
               >
