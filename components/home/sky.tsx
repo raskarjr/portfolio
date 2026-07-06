@@ -174,6 +174,12 @@ export function Sky({
   const { state } = useWeather();
   const rain = state === "rain";
   const wind = state === "wind";
+  const storm = state === "storm";
+  const gusty = wind || storm;
+  const pouring = rain || storm;
+  // Clouds race in a storm, hurry in wind, drift otherwise
+  const cloudSpeed = storm ? 0.12 : wind ? 0.3 : 1;
+  const gustSets = storm ? [0, 1] : [0];
 
   return (
     <div className="absolute -inset-x-20 -inset-y-16 overflow-hidden" aria-hidden>
@@ -185,6 +191,12 @@ export function Sky({
       <div
         className={`absolute inset-0 bg-[linear-gradient(to_bottom,#8fa3b8_0%,#b3c2d2_55%,#dbe2ea_100%)] transition-opacity duration-[2000ms] ${
           rain ? "opacity-100 dark:opacity-0" : "opacity-0"
+        }`}
+      />
+      {/* Storm wash — heavier, darker, means business */}
+      <div
+        className={`absolute inset-0 bg-[linear-gradient(to_bottom,#4e5f72_0%,#75879b_55%,#a5b1c0_100%)] transition-opacity duration-[2000ms] ${
+          storm ? "opacity-100 dark:opacity-0" : "opacity-0"
         }`}
       />
 
@@ -208,10 +220,10 @@ export function Sky({
 
       {/* Atmosphere: sun, moon, clouds — recedes while reading */}
       <motion.div style={{ opacity: atmosphere }} className="absolute inset-0">
-        {/* Sun (day) — hides behind the overcast when it rains */}
+        {/* Sun (day) — hides behind the overcast when it rains or storms */}
         <div
           className={`absolute right-[10%] top-[16%] transition-all duration-1000 dark:-translate-y-6 dark:opacity-0 ${
-            rain ? "opacity-0" : "opacity-100"
+            pouring ? "opacity-0" : "opacity-100"
           }`}
         >
           <div className="absolute -inset-1/2 rounded-full bg-[#ffdf8e]/50 blur-3xl" />
@@ -238,27 +250,32 @@ export function Sky({
               width: cloud.width,
               opacity: cloud.opacity,
               animation: `cloud-drift ${
-                wind ? Math.round(cloud.duration * 0.3) : cloud.duration
+                Math.round(cloud.duration * cloudSpeed * 10) / 10
               }s linear ${cloud.delay}s infinite`,
             }}
           >
             <CloudShape
               variant={cloud.variant}
               className={`w-full transition-all duration-1000 dark:text-[#aebfe3] dark:opacity-20 ${
-                rain ? "text-[#a8b8c8]" : "text-white"
+                storm
+                  ? "text-[#7e8fa1]"
+                  : rain
+                    ? "text-[#a8b8c8]"
+                    : "text-white"
               } ${cloud.blur}`}
             />
           </div>
         ))}
       </motion.div>
 
-      {/* Rain — ambient like the stars, stays even while reading */}
+      {/* Rain — ambient like the stars, stays even while reading.
+          In a storm it flies nearly sideways, harder and faster. */}
       <div
         className={`absolute inset-0 text-[#6e87a3] transition-opacity duration-[1500ms] dark:text-[#54689a] ${
-          rain ? "opacity-100" : "opacity-0"
+          pouring ? "opacity-100" : "opacity-0"
         }`}
       >
-        {rain &&
+        {pouring &&
           DROPS.map((drop, i) => (
             <span
               key={i}
@@ -267,22 +284,33 @@ export function Sky({
                 left: `${drop.left}%`,
                 height: drop.height,
                 opacity: drop.opacity,
-                animation: `rain-fall ${drop.duration}s linear ${drop.delay}s infinite`,
+                animation: `${storm ? "rain-fall-storm" : "rain-fall"} ${
+                  drop.duration * (storm ? 0.55 : 1)
+                }s linear ${drop.delay}s infinite`,
               }}
             />
           ))}
       </div>
 
-      {/* Gust strokes (windy) — wavy lines tracing themselves, not meteors */}
+      {/* Gust strokes (windy/storm) — wavy lines tracing themselves */}
       <div
         className={`absolute inset-0 text-white transition-opacity duration-1000 dark:text-[#8fa2cc] ${
-          wind ? "opacity-100" : "opacity-0"
+          gusty ? "opacity-100" : "opacity-0"
         }`}
       >
-        {wind &&
-          GUSTS.map((gust, i) => (
+        {gusty &&
+          gustSets.flatMap((set) =>
+            GUSTS.map((gust, i) => ({
+              ...gust,
+              key: `${set}-${i}`,
+              top: (gust.top + set * 17) % 66,
+              left: (gust.left + set * 31) % 60,
+              delay: gust.delay / (set + 1),
+              duration: gust.duration * (storm ? 0.4 : 1),
+            }))
+          ).map((gust) => (
             <div
-              key={i}
+              key={gust.key}
               className="absolute"
               style={{
                 top: `${gust.top}%`,

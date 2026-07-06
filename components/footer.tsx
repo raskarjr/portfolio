@@ -13,6 +13,7 @@ const WEATHER_LABELS: Record<WeatherState, string> = {
   rain: "Raining",
   wind: "Windy",
   night: "Nightfall",
+  storm: "Hurricane",
 };
 
 type Tree = { left: number; bottom: number; height: number; type: "pine" | "round" };
@@ -43,7 +44,8 @@ const TREES: Tree[] = [
 export function Footer() {
   const reduced = useReducedMotion();
   const weather = useWeather();
-  const windy = weather.state === "wind" && !reduced;
+  const storm = weather.state === "storm" && !reduced;
+  const windy = (weather.state === "wind" && !reduced) || storm;
 
   return (
     <footer className="relative overflow-hidden border-t border-line">
@@ -207,11 +209,15 @@ export function Footer() {
                 height: tree.height * 1.35,
                 width: tree.height * 1.35 * 0.62,
                 transformOrigin: "50% 100%",
-                animation: windy
-                  ? `tree-sway ${1.6 + (i % 4) * 0.35}s ease-in-out ${
-                      i * 0.22
+                animation: storm
+                  ? `tree-sway-hard ${0.5 + (i % 4) * 0.12}s ease-in-out ${
+                      i * 0.07
                     }s infinite alternate`
-                  : undefined,
+                  : windy
+                    ? `tree-sway ${1.6 + (i % 4) * 0.35}s ease-in-out ${
+                        i * 0.22
+                      }s infinite alternate`
+                    : undefined,
               }}
             >
               {tree.type === "pine" ? (

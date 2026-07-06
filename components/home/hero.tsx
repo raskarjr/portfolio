@@ -12,6 +12,7 @@ import {
   type MotionValue,
 } from "motion/react";
 import { site } from "@/lib/site";
+import { useWeather } from "../weather-provider";
 
 const OFFSCREEN = -9999;
 const INTRO_SEEN_KEY = "raskar-intro-seen";
@@ -35,12 +36,16 @@ function ProximityLetter({
   letter,
   serif,
   delay,
+  storm,
+  stormIndex,
   mouseX,
   mouseY,
 }: {
   letter: string;
   serif: boolean;
   delay: number;
+  storm: boolean;
+  stormIndex: number;
   mouseX: MotionValue<number>;
   mouseY: MotionValue<number>;
 }) {
@@ -76,10 +81,17 @@ function ProximityLetter({
   useMotionValueEvent(mouseX, "change", react);
   useMotionValueEvent(mouseY, "change", react);
 
+  // Deterministic per-letter chaos: how far, how high, how much spin
+  const flyX = 550 + ((stormIndex * 137) % 450);
+  const flyY = -(90 + ((stormIndex * 89) % 170));
+  const spin = 45 + ((stormIndex * 61) % 130);
+
   return (
     <span
       ref={ref}
-      className="inline-block overflow-hidden px-[0.12em] -mx-[0.12em] pb-[0.16em] -mb-[0.16em]"
+      className={`inline-block px-[0.12em] -mx-[0.12em] pb-[0.16em] -mb-[0.16em] ${
+        storm ? "" : "overflow-hidden"
+      }`}
     >
       <motion.span
         aria-hidden
@@ -88,11 +100,37 @@ function ProximityLetter({
         transition={{ duration: 0.9, delay, ease: [0.22, 1, 0.36, 1] }}
         className="inline-block"
       >
+        {/* Storm layer: strain, rip away, then sheepishly reassemble */}
         <motion.span
           className="inline-block"
-          style={serif ? { y: lift } : { fontVariationSettings }}
+          animate={
+            storm
+              ? {
+                  x: [0, 14, flyX, flyX, 0, 0],
+                  y: [0, -8, flyY, flyY, 0, 0],
+                  rotate: [0, -5, spin, spin, 0, 0],
+                  opacity: [1, 1, 0, 0, 0, 1],
+                }
+              : { x: 0, y: 0, rotate: 0, opacity: 1 }
+          }
+          transition={
+            storm
+              ? {
+                  duration: 5.2,
+                  times: [0, 0.1, 0.34, 0.55, 0.552, 0.78],
+                  delay: stormIndex * 0.14,
+                  repeat: Infinity,
+                  ease: "easeIn",
+                }
+              : { duration: 0.5 }
+          }
         >
-          {letter}
+          <motion.span
+            className="inline-block"
+            style={serif ? { y: lift } : { fontVariationSettings }}
+          >
+            {letter}
+          </motion.span>
         </motion.span>
       </motion.span>
     </span>
@@ -104,6 +142,8 @@ function InteractiveWord({
   serif = false,
   baseDelay,
   className,
+  storm,
+  stormOffset,
   mouseX,
   mouseY,
 }: {
@@ -111,6 +151,8 @@ function InteractiveWord({
   serif?: boolean;
   baseDelay: number;
   className?: string;
+  storm: boolean;
+  stormOffset: number;
   mouseX: MotionValue<number>;
   mouseY: MotionValue<number>;
 }) {
@@ -122,6 +164,8 @@ function InteractiveWord({
           letter={letter}
           serif={serif}
           delay={baseDelay + i * 0.045}
+          storm={storm}
+          stormIndex={stormOffset + i}
           mouseX={mouseX}
           mouseY={mouseY}
         />
@@ -132,6 +176,7 @@ function InteractiveWord({
 
 export function Hero() {
   const reduced = useReducedMotion();
+  const { state: weatherState } = useWeather();
 
   const [intro, setIntro] = useState<IntroState>("pending");
   const [introOffset, setIntroOffset] = useState(0);
@@ -178,6 +223,9 @@ export function Hero() {
   }
 
   const introActive = intro === "pending" || intro === "play";
+
+  // The hurricane waits politely for the splash intro to finish
+  const storm = weatherState === "storm" && !reduced && !introActive;
 
   // Page chrome (tagline, bottom bar, blobs): hidden while pending,
   // keyframed in sync with the glide while playing, plain fade otherwise.
@@ -275,6 +323,8 @@ export function Hero() {
             <InteractiveWord
               word="Abhijeet"
               baseDelay={0.15}
+              storm={storm}
+              stormOffset={0}
               mouseX={mouseX}
               mouseY={mouseY}
               className="text-[17.5vw] font-normal leading-[0.95] tracking-[-0.03em] md:text-[12.5vw]"
@@ -283,6 +333,8 @@ export function Hero() {
               word="Raskar."
               serif
               baseDelay={0.5}
+              storm={storm}
+              stormOffset={8}
               mouseX={mouseX}
               mouseY={mouseY}
               className="font-serif text-[17.5vw] italic leading-[0.95] tracking-[-0.01em] md:text-[12.5vw]"

@@ -120,6 +120,26 @@ body::after {
   }
 }
 
+/* Storm rain flies nearly sideways */
+@keyframes rain-fall-storm {
+  from {
+    transform: translate3d(12vw, -15vh, 0) rotate(24deg);
+  }
+  to {
+    transform: translate3d(-42vw, 115vh, 0) rotate(24deg);
+  }
+}
+
+/* Hurricane-grade tree bend — hanging on for dear life */
+@keyframes tree-sway-hard {
+  from {
+    transform: rotate(-4deg) scaleY(0.97);
+  }
+  to {
+    transform: rotate(9deg) scaleY(0.93);
+  }
+}
+
 @keyframes twinkle {
   0%,
   100% {

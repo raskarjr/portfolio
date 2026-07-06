@@ -10,7 +10,9 @@ import {
 import { useTheme } from "next-themes";
 import { WeatherDevTool } from "./weather-dev-tool";
 
-export type WeatherState = "clear" | "rain" | "wind" | "night";
+/** "storm" is a just-for-fun state — only reachable via the dev tool
+    or ?weather=storm, never returned by the forecast API. */
+export type WeatherState = "clear" | "rain" | "wind" | "night" | "storm";
 
 type Weather = { state: WeatherState; city: string | null };
 
@@ -34,7 +36,7 @@ export function useWeather() {
   return useContext(WeatherContext);
 }
 
-const STATES: WeatherState[] = ["clear", "rain", "wind", "night"];
+const STATES: WeatherState[] = ["clear", "rain", "wind", "night", "storm"];
 
 /**
  * Resolves the visitor's weather once per load: geo comes from Vercel's
