@@ -8,12 +8,24 @@ import {
   type ReactNode,
 } from "react";
 import { useTheme } from "next-themes";
+import { WeatherDevTool } from "./weather-dev-tool";
 
 export type WeatherState = "clear" | "rain" | "wind" | "night";
 
 type Weather = { state: WeatherState; city: string | null };
 
-const WeatherContext = createContext<Weather>({ state: "clear", city: null });
+type WeatherContextValue = Weather & {
+  /** Dev-tool override; "auto" follows the real forecast. */
+  override: WeatherState | "auto";
+  setOverride: (value: WeatherState | "auto") => void;
+};
+
+const WeatherContext = createContext<WeatherContextValue>({
+  state: "clear",
+  city: null,
+  override: "auto",
+  setOverride: () => {},
+});
 
 /** Marks a dark theme we applied for night, so day can undo it. */
 const WEATHER_THEME_FLAG = "theme-set-by-weather";
@@ -39,7 +51,12 @@ export function WeatherProvider({ children }: { children: ReactNode }) {
     city: null,
   });
   const [resolved, setResolved] = useState(false);
+  const [override, setOverride] = useState<WeatherState | "auto">("auto");
   const { setTheme } = useTheme();
+
+  const active: Weather =
+    override === "auto" ? weather : { state: override, city: null };
+  const activeResolved = resolved || override !== "auto";
 
   useEffect(() => {
     const forced = new URLSearchParams(window.location.search).get("weather");
@@ -69,9 +86,9 @@ export function WeatherProvider({ children }: { children: ReactNode }) {
   }, []);
 
   useEffect(() => {
-    if (!resolved) return;
+    if (!activeResolved) return;
     const stored = localStorage.getItem("theme");
-    if (weather.state === "night") {
+    if (active.state === "night") {
       if (!stored || stored === "system") {
         setTheme("dark");
         localStorage.setItem(WEATHER_THEME_FLAG, "1");
@@ -81,11 +98,12 @@ export function WeatherProvider({ children }: { children: ReactNode }) {
       localStorage.removeItem(WEATHER_THEME_FLAG);
       setTheme("system");
     }
-  }, [resolved, weather.state, setTheme]);
+  }, [activeResolved, active.state, setTheme]);
 
   return (
-    <WeatherContext.Provider value={weather}>
+    <WeatherContext.Provider value={{ ...active, override, setOverride }}>
       {children}
+      {process.env.NODE_ENV === "development" && <WeatherDevTool />}
     </WeatherContext.Provider>
   );
 }
