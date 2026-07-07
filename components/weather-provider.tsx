@@ -4,6 +4,7 @@ import {
   createContext,
   useContext,
   useEffect,
+  useRef,
   useState,
   type ReactNode,
 } from "react";
@@ -30,9 +31,6 @@ const WeatherContext = createContext<WeatherContextValue>({
   setOverride: () => {},
 });
 
-/** Marks a dark theme we applied for night, so day can undo it. */
-const WEATHER_THEME_FLAG = "theme-set-by-weather";
-
 export function useWeather() {
   return useContext(WeatherContext);
 }
@@ -45,50 +43,41 @@ const NIGHT_UNTIL = 6;
 
 /**
  * The sky starts clear; visitors change it themselves (the tagline
- * link, ?weather=rain, or the dev tool). Night comes from the
- * visitor's clock and switches the theme to dark — but only if they've
- * never chosen a theme; an explicit preference always wins.
+ * link, ?weather=rain, or the dev tool). Every visit opens with the
+ * theme the visitor's clock calls for — day or night — regardless of
+ * what any previous visit stored. The toggle still works, but only
+ * for the current session.
  */
 export function WeatherProvider({ children }: { children: ReactNode }) {
   const [night, setNight] = useState(false);
-  const [resolved, setResolved] = useState(false);
   const [override, setOverride] = useState<WeatherState | "auto">("auto");
   const { setTheme } = useTheme();
 
   const activeState = override === "auto" ? "clear" : override;
 
+  // Once per page load — setTheme's identity changes on toggle, and
+  // re-running this would snap the visitor's in-session choice back
+  const initialised = useRef(false);
   useEffect(() => {
+    if (initialised.current) return;
+    initialised.current = true;
+
     const forced = new URLSearchParams(window.location.search).get("weather");
     if (forced && STATES.includes(forced as WeatherState)) {
       setOverride(forced as WeatherState);
     }
 
     const hour = new Date().getHours();
-    setNight(hour >= NIGHT_FROM || hour < NIGHT_UNTIL);
-    setResolved(true);
-  }, []);
+    const isNight = hour >= NIGHT_FROM || hour < NIGHT_UNTIL;
+    setNight(isNight);
+    setTheme(isNight ? "dark" : "light");
+  }, [setTheme]);
 
   // Tag the document so CSS can retune ink contrast per sky
   // (storm darkens the day backdrop, snow washes it out)
   useEffect(() => {
     document.documentElement.dataset.weather = activeState;
   }, [activeState]);
-
-  // Night follows the visitor's clock, never the weather override
-  useEffect(() => {
-    if (!resolved) return;
-    const stored = localStorage.getItem("theme");
-    if (night) {
-      if (!stored || stored === "system") {
-        setTheme("dark");
-        localStorage.setItem(WEATHER_THEME_FLAG, "1");
-      }
-    } else if (localStorage.getItem(WEATHER_THEME_FLAG)) {
-      // Sun's back up — release the night theme we set on a past visit
-      localStorage.removeItem(WEATHER_THEME_FLAG);
-      setTheme("system");
-    }
-  }, [resolved, night, setTheme]);
 
   return (
     <WeatherContext.Provider

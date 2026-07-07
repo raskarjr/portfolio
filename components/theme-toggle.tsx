@@ -15,11 +15,7 @@ export function ThemeToggle() {
   return (
     <button
       aria-label={isDark ? "Switch to light mode" : "Switch to dark mode"}
-      onClick={() => {
-        // A manual choice is theirs to keep — weather no longer manages it
-        localStorage.removeItem("theme-set-by-weather");
-        setTheme(isDark ? "light" : "dark");
-      }}
+      onClick={() => setTheme(isDark ? "light" : "dark")}
       className="relative flex h-9 w-9 items-center justify-center rounded-full border border-line transition-colors hover:border-accent"
     >
       <AnimatePresence mode="wait" initial={false}>
