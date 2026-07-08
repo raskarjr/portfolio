@@ -2,9 +2,6 @@ import type { Metadata } from "next";
 import localFont from "next/font/local";
 import { Instrument_Serif, Geist_Mono } from "next/font/google";
 import { Providers } from "@/components/providers";
-import { Nav } from "@/components/nav";
-import { Footer } from "@/components/footer";
-import { SkyBackground } from "@/components/sky-background";
 import { site } from "@/lib/site";
 import "./globals.css";
 
@@ -65,12 +62,7 @@ export default function RootLayout({
       className={`${sans.variable} ${serif.variable} ${mono.variable}`}
     >
       <body>
-        <Providers>
-          <SkyBackground />
-          <Nav />
-          <main>{children}</main>
-          <Footer />
-        </Providers>
+        <Providers>{children}</Providers>
       </body>
     </html>
   );
