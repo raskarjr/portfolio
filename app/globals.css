@@ -49,6 +49,11 @@ html[data-weather="snow"]:not(.dark) {
   --font-mono: var(--font-mono);
 }
 
+/* Team Inbox case study — the rebuilt Wati UI runs on its own fonts */
+.ti-inter {
+  font-family: var(--font-ti-inter), sans-serif;
+}
+
 html {
   scroll-behavior: smooth;
 }
