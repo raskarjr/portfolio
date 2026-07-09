@@ -101,11 +101,13 @@ type StageStep = {
   /** Counter line above the ship */
   label: string;
   font: "poppins" | "inter";
-  /** Dim the ship behind the card (focus beat) */
+  /** Dim the whole ship behind the card (used when there's no focus region) */
   dim: boolean;
+  /** Zoom the stage onto a region (stage coords) with a spotlight cutout */
+  focus?: { x: number; y: number; w: number; h: number; zoom: number };
   card?: { title: string; body: string };
-  /** center = over the dimmed ship; bottom = docked low so the ship shows */
-  cardPosition?: "center" | "bottom";
+  /** center/bottom = over the ship; right = beside a zoomed focus region */
+  cardPosition?: "center" | "bottom" | "right";
   hint?: string;
 };
 
@@ -136,12 +138,44 @@ const STAGE_STEPS: StageStep[] = [
     cardPosition: "bottom",
     hint: "Every letter above is already new. Press → for the next plank.",
   },
+  {
+    label: "Plank 02 / 07 — the chat list item",
+    font: "inter",
+    dim: false,
+    // The selected conversation row: chat list x0..450, row y260..360 on stage
+    focus: { x: 0, y: 260, w: 450, h: 100, zoom: 1.9 },
+    card: {
+      title: "Plank 02 · The chat list item",
+      body: "Eight conversations, eight identical rows. They told you who was talking — not which channel, which team, or whether a bot was holding the wheel. This plank had to say more without getting louder.",
+    },
+    cardPosition: "right",
+    hint: "The new plank is still being carved — the swap lands next.",
+  },
 ];
 
 function StageScene({ step }: { step: number }) {
   const s = STAGE_STEPS[step];
   const fontVar =
     s.font === "inter" ? "var(--font-ti-inter)" : "var(--font-ti-poppins)";
+
+  // Zoom the stage so the focus region lands centered — but clamp the
+  // translation so the ship's edges never pull inside the frame (an
+  // edge-hugging region would otherwise expose dead space behind it).
+  const z = s.focus?.zoom ?? 1;
+  const clamp = (v: number, lo: number, hi: number) =>
+    Math.min(Math.max(v, lo), hi);
+  const zoom = s.focus
+    ? {
+        x: clamp(960 - (s.focus.x + s.focus.w / 2) * z, 1920 - 1920 * z, 0),
+        y: clamp(540 - (s.focus.y + s.focus.h / 2) * z, 1080 - 1080 * z, 0),
+        scale: z,
+      }
+    : { x: 0, y: 0, scale: 1 };
+
+  // A side card sits just beyond the zoomed region's right edge.
+  const rightCardLeft = s.focus
+    ? Math.min((s.focus.x + s.focus.w) * z + zoom.x + 56, 1920 - 420 - 40)
+    : 1460;
 
   return (
     <div className="flex h-full w-full max-w-[1600px] flex-col">
@@ -150,23 +184,54 @@ function StageScene({ step }: { step: number }) {
       </p>
       <div className="min-h-0 flex-1">
         <Stage frameClassName="overflow-hidden rounded-2xl border border-line shadow-2xl">
-          <div className="relative h-[1080px] w-[1920px]">
-            {/* The ship. Keyed by font so the relettering crossfades. */}
-            <AnimatePresence initial={false}>
-              <motion.div
-                key={s.font}
-                className="absolute inset-0"
-                style={{ ["--stage-font" as string]: fontVar }}
-                initial={{ opacity: 0 }}
-                animate={{ opacity: 1 }}
-                exit={{ opacity: 0 }}
-                transition={{ duration: 0.6 }}
-              >
-                <OldInbox />
-              </motion.div>
-            </AnimatePresence>
+          <div className="relative h-[1080px] w-[1920px] overflow-hidden">
+            {/* Zoom layer — translates/scales the whole ship toward focus */}
+            <motion.div
+              className="absolute inset-0"
+              style={{ transformOrigin: "0 0" }}
+              initial={false}
+              animate={zoom}
+              transition={{ duration: 0.8, ease: [0.22, 1, 0.36, 1] }}
+            >
+              {/* The ship. Keyed by font so the relettering crossfades. */}
+              <AnimatePresence initial={false}>
+                <motion.div
+                  key={s.font}
+                  className="absolute inset-0"
+                  style={{ ["--stage-font" as string]: fontVar }}
+                  initial={{ opacity: 0 }}
+                  animate={{ opacity: 1 }}
+                  exit={{ opacity: 0 }}
+                  transition={{ duration: 0.6 }}
+                >
+                  <OldInbox />
+                </motion.div>
+              </AnimatePresence>
 
-            {/* Focus dim */}
+              {/* Spotlight — dims everything except the focus region.
+                  Lives in stage space so it zooms with the ship. */}
+              <AnimatePresence>
+                {s.focus && (
+                  <motion.div
+                    key="spotlight"
+                    className="pointer-events-none absolute rounded-[6px]"
+                    style={{
+                      left: s.focus.x,
+                      top: s.focus.y,
+                      width: s.focus.w,
+                      height: s.focus.h,
+                      boxShadow: "0 0 0 9999px rgba(10, 16, 32, 0.5)",
+                    }}
+                    initial={{ opacity: 0 }}
+                    animate={{ opacity: 1 }}
+                    exit={{ opacity: 0 }}
+                    transition={{ duration: 0.5 }}
+                  />
+                )}
+              </AnimatePresence>
+            </motion.div>
+
+            {/* Full-ship dim (used by planks without a focus region) */}
             <motion.div
               className="pointer-events-none absolute inset-0 bg-black"
               initial={false}
@@ -183,16 +248,27 @@ function StageScene({ step }: { step: number }) {
                   animate={{ opacity: 1, y: 0 }}
                   exit={{ opacity: 0, y: 24 }}
                   transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
-                  className={`absolute left-1/2 w-[640px] -translate-x-1/2 rounded-2xl border border-line bg-background p-10 shadow-2xl ${
-                    s.cardPosition === "bottom"
-                      ? "bottom-[36px]"
-                      : "top-1/2 -translate-y-1/2"
+                  style={
+                    s.cardPosition === "right" ? { left: rightCardLeft } : undefined
+                  }
+                  className={`absolute rounded-2xl border border-line bg-background p-10 shadow-2xl ${
+                    s.cardPosition === "right"
+                      ? "top-1/2 w-[420px] -translate-y-1/2"
+                      : s.cardPosition === "bottom"
+                        ? "bottom-[36px] left-1/2 w-[640px] -translate-x-1/2"
+                        : "left-1/2 top-1/2 w-[640px] -translate-x-1/2 -translate-y-1/2"
                   }`}
                 >
                   <p className="font-mono text-[15px] uppercase tracking-widest text-accent">
                     {s.card.title}
                   </p>
-                  <p className="mt-5 text-[26px] leading-snug">{s.card.body}</p>
+                  <p
+                    className={`mt-5 leading-snug ${
+                      s.cardPosition === "right" ? "text-[21px]" : "text-[26px]"
+                    }`}
+                  >
+                    {s.card.body}
+                  </p>
                 </motion.div>
               )}
             </AnimatePresence>
