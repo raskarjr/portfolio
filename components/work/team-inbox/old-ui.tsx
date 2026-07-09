@@ -387,7 +387,9 @@ export function OldInbox() {
   return (
     <div
       className="relative h-[1080px] w-[1920px] overflow-hidden bg-[#f5f6fa] text-left"
-      style={{ fontFamily: "var(--font-ti-poppins), sans-serif" }}
+      // --stage-font lets the typography plank reletter the whole ship:
+      // Poppins by default, Inter once plank 01 is swapped.
+      style={{ fontFamily: "var(--stage-font, var(--font-ti-poppins)), sans-serif" }}
     >
       <OldNav />
       <div className="absolute left-0 top-[91px] h-[990px] w-[1920px]">

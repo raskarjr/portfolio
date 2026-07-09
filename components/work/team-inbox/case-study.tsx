@@ -1,0 +1,229 @@
+"use client";
+
+import { AnimatePresence, motion } from "motion/react";
+import { Deck } from "./deck";
+import { OldInbox } from "./old-ui";
+import { Stage } from "./stage";
+
+/* ------------------------------------------------------------- slides --- */
+
+function TextSlide({ children }: { children: React.ReactNode }) {
+  return (
+    <div className="max-w-3xl text-xl leading-relaxed md:text-[1.75rem] md:leading-[1.55]">
+      {children}
+    </div>
+  );
+}
+
+const TEXT_SLIDES: React.ReactNode[] = [
+  // 01 — title
+  <div key="title" className="max-w-4xl text-center">
+    <p className="font-mono text-xs uppercase tracking-widest text-accent">
+      Wati · Team Inbox · 2024 — 25
+    </p>
+    <h1 className="mt-6 text-4xl font-medium leading-[1.05] tracking-tight md:text-7xl">
+      The Ship of Theseus, <span className="font-serif italic">but it&apos;s an inbox.</span>
+    </h1>
+    <p className="mt-12 font-mono text-xs uppercase tracking-widest text-muted">
+      Press → to set sail
+    </p>
+  </div>,
+
+  // 02 — the paradox
+  <TextSlide key="paradox">
+    <p>
+      Somewhere around 75 AD, Plutarch wrote about a ship. Athens kept
+      Theseus&apos;s galley seaworthy the obvious way — when a plank rotted,
+      they swapped it. One here, one there, for centuries, until no original
+      timber remained.
+    </p>
+    <p className="mt-8 text-muted">
+      Philosophers have argued ever since:{" "}
+      <em className="font-serif text-foreground">was it still the same ship?</em>
+    </p>
+  </TextSlide>,
+
+  // 03 — our ship
+  <TextSlide key="ship">
+    <p>
+      This is that story, except the ship is a customer-support inbox, the sea
+      is WhatsApp, and aboard are{" "}
+      <strong className="font-medium">10,000 businesses</strong> who never
+      asked for a new ship.
+    </p>
+  </TextSlide>,
+
+  // 04 — the honest setup
+  <TextSlide key="setup">
+    <p>
+      Here&apos;s the thing: nobody was complaining. The old Team Inbox
+      worked. It shipped replies all day, every day.
+    </p>
+    <p className="mt-8 text-muted">
+      Which is exactly why a Grand Redesign was never going to happen — no
+      mandate, no spare engineers, no appetite for anyone&apos;s Monday
+      looking different from their Friday.
+    </p>
+  </TextSlide>,
+
+  // 05 — the method
+  <TextSlide key="method">
+    <p>
+      So the redesign happened the only way it could:{" "}
+      <em className="font-serif">sideways.</em>
+    </p>
+    <p className="mt-8 text-muted">
+      Whenever a feature touched a component, the component got rebuilt on the
+      way through. No redesign sprint. No v2 launch. Just planks, replaced at
+      sea.
+    </p>
+  </TextSlide>,
+];
+
+const EPILOGUE = (
+  <div className="max-w-3xl text-center">
+    <p className="font-serif text-3xl italic md:text-4xl">
+      By the last step, every plank is new. Is it the same inbox?
+    </p>
+    <p className="mx-auto mt-6 max-w-md text-sm leading-relaxed text-muted">
+      The 10,000 businesses aboard never noticed the ship change. That was
+      the point.
+    </p>
+    <p className="mt-16 font-mono text-xs uppercase tracking-widest text-muted">
+      Seven planks · more being rigged
+    </p>
+  </div>
+);
+
+/* -------------------------------------------------------- stage scene --- */
+
+type StageStep = {
+  /** Counter line above the ship */
+  label: string;
+  font: "poppins" | "inter";
+  /** Dim the ship behind the card (focus beat) */
+  dim: boolean;
+  card?: { title: string; body: string };
+  /** center = over the dimmed ship; bottom = docked low so the ship shows */
+  cardPosition?: "center" | "bottom";
+  hint?: string;
+};
+
+const STAGE_STEPS: StageStep[] = [
+  {
+    label: "Plank 00 / 07 — the original ship, every timber 2024-vintage",
+    font: "poppins",
+    dim: false,
+    hint: "This is the inbox as it sailed. Press → to replace the first plank.",
+  },
+  {
+    label: "Plank 01 / 07 — the typeface",
+    font: "poppins",
+    dim: true,
+    card: {
+      title: "Plank 01 · The typeface",
+      body: "The first plank wasn’t a plank at all — it was every plank. Poppins had lettered the ship since launch, and a design-system refresh was about to touch every board at once.",
+    },
+  },
+  {
+    label: "Plank 01 / 07 — the typeface, replaced",
+    font: "inter",
+    dim: false,
+    card: {
+      title: "Plank 01 · The typeface — replaced",
+      body: "Inter. Same sizes, same bones, every letter on the ship new overnight. The most total change of the whole redesign — and the one not a single crew caught.",
+    },
+    cardPosition: "bottom",
+    hint: "Every letter above is already new. Press → for the next plank.",
+  },
+];
+
+function StageScene({ step }: { step: number }) {
+  const s = STAGE_STEPS[step];
+  const fontVar =
+    s.font === "inter" ? "var(--font-ti-inter)" : "var(--font-ti-poppins)";
+
+  return (
+    <div className="flex h-full w-full max-w-[1600px] flex-col">
+      <p className="pb-3 text-center font-mono text-xs uppercase tracking-widest text-muted">
+        {s.label}
+      </p>
+      <div className="min-h-0 flex-1">
+        <Stage frameClassName="overflow-hidden rounded-2xl border border-line shadow-2xl">
+          <div className="relative h-[1080px] w-[1920px]">
+            {/* The ship. Keyed by font so the relettering crossfades. */}
+            <AnimatePresence initial={false}>
+              <motion.div
+                key={s.font}
+                className="absolute inset-0"
+                style={{ ["--stage-font" as string]: fontVar }}
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 1 }}
+                exit={{ opacity: 0 }}
+                transition={{ duration: 0.6 }}
+              >
+                <OldInbox />
+              </motion.div>
+            </AnimatePresence>
+
+            {/* Focus dim */}
+            <motion.div
+              className="pointer-events-none absolute inset-0 bg-black"
+              initial={false}
+              animate={{ opacity: s.dim ? 0.45 : 0 }}
+              transition={{ duration: 0.4 }}
+            />
+
+            {/* Rationale card (stage space, so it scales with the ship) */}
+            <AnimatePresence>
+              {s.card && (
+                <motion.div
+                  key={s.card.title}
+                  initial={{ opacity: 0, y: 24 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  exit={{ opacity: 0, y: 24 }}
+                  transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
+                  className={`absolute left-1/2 w-[640px] -translate-x-1/2 rounded-2xl border border-line bg-background p-10 shadow-2xl ${
+                    s.cardPosition === "bottom"
+                      ? "bottom-[36px]"
+                      : "top-1/2 -translate-y-1/2"
+                  }`}
+                >
+                  <p className="font-mono text-[15px] uppercase tracking-widest text-accent">
+                    {s.card.title}
+                  </p>
+                  <p className="mt-5 text-[26px] leading-snug">{s.card.body}</p>
+                </motion.div>
+              )}
+            </AnimatePresence>
+          </div>
+        </Stage>
+      </div>
+      <p className="pt-3 text-center font-mono text-[11px] text-muted">
+        {s.hint ?? " "}
+      </p>
+    </div>
+  );
+}
+
+/* ------------------------------------------------------------ assembly --- */
+
+const TOTAL = TEXT_SLIDES.length + STAGE_STEPS.length + 1;
+
+export function TeamInboxCaseStudy() {
+  const sectionKey = (i: number) =>
+    i < TEXT_SLIDES.length
+      ? `slide-${i}`
+      : i < TEXT_SLIDES.length + STAGE_STEPS.length
+        ? "stage"
+        : "epilogue";
+
+  const render = (i: number) => {
+    if (i < TEXT_SLIDES.length) return TEXT_SLIDES[i];
+    if (i < TEXT_SLIDES.length + STAGE_STEPS.length)
+      return <StageScene step={i - TEXT_SLIDES.length} />;
+    return EPILOGUE;
+  };
+
+  return <Deck count={TOTAL} sectionKey={sectionKey} render={render} />;
+}

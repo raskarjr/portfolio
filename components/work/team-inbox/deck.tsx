@@ -1,7 +1,7 @@
 "use client";
 
 import { AnimatePresence, motion } from "motion/react";
-import { Children, useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 
 const variants = {
   enter: (dir: number) => ({ x: dir * 64, opacity: 0 }),
@@ -9,30 +9,42 @@ const variants = {
   exit: (dir: number) => ({ x: dir * -64, opacity: 0 }),
 };
 
-/** The case study as a slide deck: ← → (buttons or keyboard) is the only
- *  way through. Each child is one slide, centered on a fixed viewport. */
-export function Deck({ children }: { children: React.ReactNode }) {
-  const slides = Children.toArray(children);
+/**
+ * The case study's beat engine: ← → (buttons or keyboard) is the only way
+ * through. Each index is one beat; `sectionKey` groups beats into scenes —
+ * when two consecutive beats share a key, the scene stays mounted and
+ * animates internally (that's how the ship persists while planks swap)
+ * instead of sliding out.
+ */
+export function Deck({
+  count,
+  sectionKey,
+  render,
+}: {
+  count: number;
+  sectionKey: (index: number) => string;
+  render: (index: number) => React.ReactNode;
+}) {
   const [[index, dir], setState] = useState<[number, number]>([0, 0]);
 
   const go = useCallback(
     (delta: number) => {
       setState(([i]) => {
-        const next = Math.min(Math.max(i + delta, 0), slides.length - 1);
+        const next = Math.min(Math.max(i + delta, 0), count - 1);
         return next === i ? [i, delta] : [next, delta];
       });
     },
-    [slides.length],
+    [count],
   );
 
-  // Deep-link straight to a slide (?slide=6, 1-based) — handy while the
+  // Deep-link straight to a beat (?slide=6, 1-based) — handy while the
   // walkthrough is being authored, harmless in production.
   useEffect(() => {
     const n = Number(new URLSearchParams(window.location.search).get("slide"));
     if (Number.isFinite(n) && n > 0) {
-      setState([Math.min(n - 1, slides.length - 1), 0]);
+      setState([Math.min(n - 1, count - 1), 0]);
     }
-  }, [slides.length]);
+  }, [count]);
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -48,7 +60,7 @@ export function Deck({ children }: { children: React.ReactNode }) {
       <div className="relative min-h-0 flex-1">
         <AnimatePresence custom={dir} initial={false}>
           <motion.div
-            key={index}
+            key={sectionKey(index)}
             custom={dir}
             variants={variants}
             initial="enter"
@@ -57,14 +69,14 @@ export function Deck({ children }: { children: React.ReactNode }) {
             transition={{ duration: dir === 0 ? 0 : 0.55, ease: [0.22, 1, 0.36, 1] }}
             className="absolute inset-0 flex items-center justify-center overflow-hidden px-5 md:px-8"
           >
-            {slides[index]}
+            {render(index)}
           </motion.div>
         </AnimatePresence>
       </div>
 
       <div className="flex items-center justify-between px-5 pb-6 pt-2 md:px-8">
         <p className="font-mono text-xs tracking-widest text-muted">
-          {String(index + 1).padStart(2, "0")} / {String(slides.length).padStart(2, "0")}
+          {String(index + 1).padStart(2, "0")} / {String(count).padStart(2, "0")}
         </p>
         <div className="flex gap-2">
           <button
@@ -77,7 +89,7 @@ export function Deck({ children }: { children: React.ReactNode }) {
           </button>
           <button
             onClick={() => go(1)}
-            disabled={index === slides.length - 1}
+            disabled={index === count - 1}
             aria-label="Forward"
             className="flex h-11 w-11 items-center justify-center rounded-full border border-line transition-colors hover:border-foreground disabled:pointer-events-none disabled:opacity-30"
           >
