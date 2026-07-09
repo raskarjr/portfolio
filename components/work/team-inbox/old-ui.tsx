@@ -3,6 +3,8 @@
  * swaps is its own component so a step can replace one plank at a time.
  * Coordinates are absolute on purpose — this is a diorama, not a layout. */
 
+import { NewChatRows } from "./new-ui";
+
 const A = "/work/team-inbox/old";
 
 /* ---------------------------------------------------------------- nav --- */
@@ -121,7 +123,7 @@ export function OldChatListItem() {
   );
 }
 
-export function OldChatList() {
+export function OldChatList({ newItems = false }: { newItems?: boolean }) {
   return (
     <div className="absolute left-0 top-0 h-[990px] w-[450px] overflow-hidden bg-white">
       {/* Search bar */}
@@ -152,7 +154,10 @@ export function OldChatList() {
         <span className="h-px w-[288px] bg-[#f4f1ed]" />
       </div>
 
-      {/* Rows */}
+      {/* Rows — plank 02 swaps these for the new item component */}
+      {newItems ? (
+        <NewChatRows />
+      ) : (
       <div className="absolute left-0 top-[169px] w-[450px]">
         <OldChatListItem />
         {CHAT_ROWS.map((row, i) => (
@@ -170,6 +175,7 @@ export function OldChatList() {
           </div>
         ))}
       </div>
+      )}
     </div>
   );
 }
@@ -383,7 +389,7 @@ export function OldContactPanel() {
 
 /* ----------------------------------------------------------- assembly --- */
 
-export function OldInbox() {
+export function OldInbox({ newChatItem = false }: { newChatItem?: boolean }) {
   return (
     <div
       className="relative h-[1080px] w-[1920px] overflow-hidden bg-[#f5f6fa] text-left"
@@ -393,7 +399,7 @@ export function OldInbox() {
     >
       <OldNav />
       <div className="absolute left-0 top-[91px] h-[990px] w-[1920px]">
-        <OldChatList />
+        <OldChatList newItems={newChatItem} />
         <div className="absolute left-[450px] top-0 h-[990px] w-[1070px]">
           <OldChatHeader />
           <OldConversation />

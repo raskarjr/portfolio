@@ -101,6 +101,8 @@ type StageStep = {
   /** Counter line above the ship */
   label: string;
   font: "poppins" | "inter";
+  /** Plank 02 — swap the chat list items for the new component */
+  newChatItem?: boolean;
   /** Dim the whole ship behind the card (used when there's no focus region) */
   dim: boolean;
   /** Zoom the stage onto a region (stage coords) with a spotlight cutout */
@@ -149,7 +151,21 @@ const STAGE_STEPS: StageStep[] = [
       body: "Eight conversations, eight identical rows. They told you who was talking — not which channel, which team, or whether a bot was holding the wheel. This plank had to say more without getting louder.",
     },
     cardPosition: "right",
-    hint: "The new plank is still being carved — the swap lands next.",
+    hint: "Press → to swap the plank.",
+  },
+  {
+    label: "Plank 02 / 07 — the chat list item, replaced",
+    font: "inter",
+    newChatItem: true,
+    dim: false,
+    // The new item runs taller (114px) — the spotlight stretches with it.
+    focus: { x: 0, y: 260, w: 450, h: 114, zoom: 1.9 },
+    card: {
+      title: "Plank 02 · The chat list item — replaced",
+      body: "Now every row carries its manifest: the channel it arrived on, the human — or bot — holding it, the team it belongs to, and a status that whispers instead of shouts. The whole list triages itself before you open a thing.",
+    },
+    cardPosition: "right",
+    hint: "← un-swaps the plank. The next ones are still being carved.",
   },
 ];
 
@@ -193,10 +209,10 @@ function StageScene({ step }: { step: number }) {
               animate={zoom}
               transition={{ duration: 0.8, ease: [0.22, 1, 0.36, 1] }}
             >
-              {/* The ship. Keyed by font so the relettering crossfades. */}
+              {/* The ship. Keyed by its planks so every swap crossfades. */}
               <AnimatePresence initial={false}>
                 <motion.div
-                  key={s.font}
+                  key={`${s.font}-${s.newChatItem ? "p02" : ""}`}
                   className="absolute inset-0"
                   style={{ ["--stage-font" as string]: fontVar }}
                   initial={{ opacity: 0 }}
@@ -204,7 +220,7 @@ function StageScene({ step }: { step: number }) {
                   exit={{ opacity: 0 }}
                   transition={{ duration: 0.6 }}
                 >
-                  <OldInbox />
+                  <OldInbox newChatItem={s.newChatItem} />
                 </motion.div>
               </AnimatePresence>
 
@@ -215,15 +231,15 @@ function StageScene({ step }: { step: number }) {
                   <motion.div
                     key="spotlight"
                     className="pointer-events-none absolute rounded-[6px]"
-                    style={{
+                    style={{ boxShadow: "0 0 0 9999px rgba(10, 16, 32, 0.5)" }}
+                    initial={{ opacity: 0 }}
+                    animate={{
+                      opacity: 1,
                       left: s.focus.x,
                       top: s.focus.y,
                       width: s.focus.w,
                       height: s.focus.h,
-                      boxShadow: "0 0 0 9999px rgba(10, 16, 32, 0.5)",
                     }}
-                    initial={{ opacity: 0 }}
-                    animate={{ opacity: 1 }}
                     exit={{ opacity: 0 }}
                     transition={{ duration: 0.5 }}
                   />
