@@ -318,7 +318,7 @@ const STAGE_STEPS: StageStep[] = [
     hint: "← unfolds it all again. One plank left — the big one.",
   },
   {
-    label: "Plank 07 / 07 — the hull",
+    label: "Plank 07 / 07 — the filter nav",
     font: "inter",
     newChatItem: true,
     newChatHeader: true,
@@ -326,17 +326,38 @@ const STAGE_STEPS: StageStep[] = [
     newComposer: true,
     newContactPanel: true,
     dim: false,
-    // The old top nav — the last piece of original timber on the ship.
-    focus: { x: 0, y: 0, w: 1920, h: 91, zoom: 1 },
+    // Where filtering lived on the old ship: an "All" dropdown in the
+    // search bar and a funnel button — that's it.
+    focus: { x: 0, y: 91, w: 450, h: 125, zoom: 1.9 },
     card: {
-      title: "Plank 07 · The hull",
-      body: "Every board on deck was new. The frame underneath wasn't — the same top nav the ship launched with, three columns nailed fast to it, no room for a fourth. The last plank isn't a plank at all. It's the ribs.",
+      title: "Plank 07 · The filter nav",
+      body: "1,250 conversations, and the whole art of finding one: an 'All' dropdown and a funnel icon. Channels, statuses, teams, your own queue — everything folded into two controls smaller than a stamp. The busiest navigation on the ship had nowhere to live.",
     },
-    cardPosition: "center",
-    hint: "Press → to re-lay the hull.",
+    cardPosition: "right",
+    hint: "Press → to raise a plank the old ship never had.",
   },
   {
-    label: "Plank 07 / 07 — the hull, replaced",
+    label: "Plank 07 / 07 — the filter nav, raised",
+    font: "inter",
+    newChatItem: true,
+    newChatHeader: true,
+    newConversation: true,
+    newComposer: true,
+    newContactPanel: true,
+    newShell: true,
+    dim: false,
+    // Not a replacement — new timber. The hull re-lays around it and the
+    // light lands on the new 215px column.
+    focus: { x: 44, y: 44, w: 215, h: 1036, zoom: 1 },
+    card: {
+      title: "Plank 07 · The filter nav — raised",
+      body: "Not a replacement — there was nothing to replace. A whole column of new timber: channels up top, then the ways a team actually carves up a day — active, assigned to me, unassigned — each one tap, always visible. The order of things took longer than the pixels. It's the plank customers wrote in about.",
+    },
+    cardPosition: "right",
+    hint: "← lowers the new plank. → for the finished ship.",
+  },
+  {
+    label: "Plank 07 / 07 — the hull, re-laid around it",
     font: "inter",
     newChatItem: true,
     newChatHeader: true,
@@ -346,11 +367,11 @@ const STAGE_STEPS: StageStep[] = [
     newShell: true,
     dim: false,
     card: {
-      title: "Plank 07 · The hull — replaced",
-      body: "The top nav becomes a 44px header and a 44px icon rail — and a filter column that was never aboard the old ship slips into a berth of its own. A stowaway plank. Four columns where there were three, and not one of the 10,000 businesses filed a ticket.",
+      title: "Plank 07 · The hull — re-laid",
+      body: "Giving that column a berth meant moving the frame itself: the old top nav became a 44px header and an icon rail, and three columns became four. The last of the original timber went quietly — and not one of the 10,000 businesses filed a ticket.",
     },
     cardPosition: "bottom",
-    hint: "← un-lays the hull. That was the last plank — press → once more.",
+    hint: "That's every plank. Press → once more.",
   },
 ];
 
