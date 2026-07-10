@@ -216,3 +216,82 @@ export function NewChatHeader({ width = 1070 }: { width?: number }) {
     </div>
   );
 }
+
+/* -------------------------------------------------------- conversation --- */
+
+type NewMessage =
+  | { kind: "out"; sender: string; time: string; text: string }
+  | { kind: "in"; time: string; text: string }
+  | { kind: "sys"; time: string; text: string };
+
+// Loose message frames inside "Chat Area" (node 3018:6552) — no single
+// "conversation" component, just five rows at a uniform 16px rhythm.
+const NEW_MESSAGES: NewMessage[] = [
+  { kind: "out", sender: "John Melvis", time: "6:51 PM", text: "We need a few more details from you." },
+  { kind: "in", time: "7:05 PM", text: "Thanks for contacting CFI. We will respond soon" },
+  { kind: "out", sender: "John Melvis", time: "7:05 PM", text: "How are you today? all good?" },
+  { kind: "sys", time: "9:54 PM", text: "Status changed to Open by Ramesh" },
+  { kind: "sys", time: "9:54 PM", text: "Chat is now assigned to Chatbot by Ramesh" },
+];
+
+/** Outgoing (agent) — green bubble, name-plate + double-check to its left. */
+function NewOutgoingRow({ sender, time, text }: { sender: string; time: string; text: string }) {
+  return (
+    <div className="flex items-end justify-end gap-[8px]">
+      <div className="flex items-center gap-[4px]">
+        <p className="whitespace-nowrap text-[12px] font-medium text-[#666]">{sender}</p>
+        <p className="whitespace-nowrap text-[12px] font-medium text-[#666]">{time}</p>
+        <img src={`${A}/icon-check-double.svg`} alt="" className="h-[20px] w-[20px]" />
+      </div>
+      <div className="rounded-bl-[15px] rounded-br-[15px] rounded-tl-[15px] bg-[#dcf0e4] p-[16px]">
+        <p className="whitespace-nowrap text-[14px] font-medium text-[#333]">{text}</p>
+      </div>
+    </div>
+  );
+}
+
+/** Incoming (customer) — white bubble, timestamp trailing. */
+function NewIncomingRow({ time, text }: { time: string; text: string }) {
+  return (
+    <div className="flex items-end gap-[8px]">
+      <div className="rounded-bl-[15px] rounded-br-[15px] rounded-tr-[15px] bg-white p-[16px]">
+        <p className="whitespace-nowrap text-[14px] font-medium text-[#333]">{text}</p>
+      </div>
+      <p className="whitespace-nowrap text-[12px] font-medium text-[#666]">{time}</p>
+    </div>
+  );
+}
+
+/** System event — centered between two hairlines, no bubble at all. */
+function NewSystemRow({ time, text }: { time: string; text: string }) {
+  return (
+    <div className="flex items-center gap-[8px]">
+      <span className="h-px flex-1 bg-[#e7e9e8]" />
+      <div className="flex items-center gap-[4px]">
+        <p className="whitespace-nowrap text-[12px] leading-[16px] text-[#505451]">{text}</p>
+        <p className="whitespace-nowrap text-[10px] leading-[16px] text-[#848a86]">{time}</p>
+      </div>
+      <span className="h-px flex-1 bg-[#e7e9e8]" />
+    </div>
+  );
+}
+
+/** Plank 04 — the conversation area, in the old hull's 1070px berth (same
+ * 80px top the header left behind — the messages don't move). Same 16px
+ * inset and 16px rhythm as the source frame; the berth just gives the
+ * bubbles more sea room either side. */
+export function NewConversation({ width = 1070 }: { width?: number }) {
+  return (
+    <div className="absolute left-0 top-[80px] flex flex-col gap-[16px] p-[16px]" style={{ width }}>
+      {NEW_MESSAGES.map((m, i) =>
+        m.kind === "out" ? (
+          <NewOutgoingRow key={i} sender={m.sender} time={m.time} text={m.text} />
+        ) : m.kind === "in" ? (
+          <NewIncomingRow key={i} time={m.time} text={m.text} />
+        ) : (
+          <NewSystemRow key={i} time={m.time} text={m.text} />
+        ),
+      )}
+    </div>
+  );
+}

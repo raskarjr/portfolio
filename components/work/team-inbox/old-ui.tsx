@@ -3,7 +3,7 @@
  * swaps is its own component so a step can replace one plank at a time.
  * Coordinates are absolute on purpose — this is a diorama, not a layout. */
 
-import { NewChatHeader, NewChatRows } from "./new-ui";
+import { NewChatHeader, NewChatRows, NewConversation } from "./new-ui";
 
 const A = "/work/team-inbox/old";
 
@@ -392,9 +392,11 @@ export function OldContactPanel() {
 export function OldInbox({
   newChatItem = false,
   newChatHeader = false,
+  newConversation = false,
 }: {
   newChatItem?: boolean;
   newChatHeader?: boolean;
+  newConversation?: boolean;
 }) {
   return (
     <div
@@ -410,7 +412,7 @@ export function OldInbox({
           {/* Plank 03 — the 56px header leaves 24px of hull above the
               conversation; the messages don't move. */}
           {newChatHeader ? <NewChatHeader /> : <OldChatHeader />}
-          <OldConversation />
+          {newConversation ? <NewConversation /> : <OldConversation />}
           <OldComposer />
         </div>
         <div className="absolute left-[1520px] top-0 h-[990px] w-[400px]">
