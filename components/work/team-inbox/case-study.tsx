@@ -103,6 +103,8 @@ type StageStep = {
   font: "poppins" | "inter";
   /** Plank 02 — swap the chat list items for the new component */
   newChatItem?: boolean;
+  /** Plank 03 — swap the chat area header */
+  newChatHeader?: boolean;
   /** Dim the whole ship behind the card (used when there's no focus region) */
   dim: boolean;
   /** Zoom the stage onto a region (stage coords) with a spotlight cutout */
@@ -165,6 +167,35 @@ const STAGE_STEPS: StageStep[] = [
       body: "Now every row carries its manifest: the channel it arrived on, the human — or bot — holding it, the team it belongs to, and a status that whispers instead of shouts. The whole list triages itself before you open a thing.",
     },
     cardPosition: "right",
+    hint: "← un-swaps the plank. Press → for the next.",
+  },
+  {
+    label: "Plank 03 / 07 — the chat area header",
+    font: "inter",
+    newChatItem: true,
+    dim: false,
+    // The chat area header: middle column x450..1520, y91..171 on stage
+    focus: { x: 450, y: 91, w: 1070, h: 80, zoom: 1.6 },
+    card: {
+      title: "Plank 03 · The chat area header",
+      body: "Eighty pixels of deck just to say who you were talking to. The SLA stopwatch took a whole porthole, and two gray dropdowns — Select Operator, Submit As — sat mid-deck like cargo nobody remembered loading.",
+    },
+    cardPosition: "bottom",
+    hint: "Press → to swap the plank.",
+  },
+  {
+    label: "Plank 03 / 07 — the chat area header, replaced",
+    font: "inter",
+    newChatItem: true,
+    newChatHeader: true,
+    dim: false,
+    // The new header runs 56px — the spotlight tightens with it.
+    focus: { x: 450, y: 91, w: 1070, h: 56, zoom: 1.6 },
+    card: {
+      title: "Plank 03 · The chat area header — replaced",
+      body: "The same job in 56 pixels. The name leads, the stopwatch became a wristwatch, the conversation's status is one quiet dropdown, and a call is one tap. Everything that stayed aboard earned its berth.",
+    },
+    cardPosition: "bottom",
     hint: "← un-swaps the plank. The next ones are still being carved.",
   },
 ];
@@ -212,7 +243,7 @@ function StageScene({ step }: { step: number }) {
               {/* The ship. Keyed by its planks so every swap crossfades. */}
               <AnimatePresence initial={false}>
                 <motion.div
-                  key={`${s.font}-${s.newChatItem ? "p02" : ""}`}
+                  key={`${s.font}-${s.newChatItem ? "p02" : ""}-${s.newChatHeader ? "p03" : ""}`}
                   className="absolute inset-0"
                   style={{ ["--stage-font" as string]: fontVar }}
                   initial={{ opacity: 0 }}
@@ -220,7 +251,7 @@ function StageScene({ step }: { step: number }) {
                   exit={{ opacity: 0 }}
                   transition={{ duration: 0.6 }}
                 >
-                  <OldInbox newChatItem={s.newChatItem} />
+                  <OldInbox newChatItem={s.newChatItem} newChatHeader={s.newChatHeader} />
                 </motion.div>
               </AnimatePresence>
 
