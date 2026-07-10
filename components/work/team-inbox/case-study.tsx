@@ -109,6 +109,8 @@ type StageStep = {
   newConversation?: boolean;
   /** Plank 05 — swap the composer */
   newComposer?: boolean;
+  /** Plank 06 — swap the contact info panel */
+  newContactPanel?: boolean;
   /** Dim the whole ship behind the card (used when there's no focus region) */
   dim: boolean;
   /** Zoom the stage onto a region (stage coords) with a spotlight cutout */
@@ -256,7 +258,38 @@ const STAGE_STEPS: StageStep[] = [
       body: "The placeholder itself teaches the shortcut — press / for quick replies — instead of hiding it in a menu. Same five actions, now grouped by what they touch, with a hairline where the grouping actually changes.",
     },
     cardPosition: "bottom",
-    hint: "← un-swaps the plank. The next ones are still being carved.",
+    hint: "← un-swaps the plank. Press → for the next.",
+  },
+  {
+    label: "Plank 06 / 07 — the contact panel",
+    font: "inter",
+    newChatItem: true,
+    newChatHeader: true,
+    newConversation: true,
+    newComposer: true,
+    dim: true,
+    card: {
+      title: "Plank 06 · The contact panel",
+      body: "Eight fields and a tag list, all open, all the time — no way to collapse what you weren't looking at. A parameter list that never asked how much of it you actually needed on screen.",
+    },
+    cardPosition: "center",
+    hint: "Press → to swap the plank.",
+  },
+  {
+    label: "Plank 06 / 07 — the contact panel, replaced",
+    font: "inter",
+    newChatItem: true,
+    newChatHeader: true,
+    newConversation: true,
+    newComposer: true,
+    newContactPanel: true,
+    dim: false,
+    card: {
+      title: "Plank 06 · The contact panel — replaced",
+      body: "Sections now collapse — Tags and Notes start closed, since most chats don't need them open. Contact Info and Attributes stay expanded, and the ones with something to protect get a copy button right where you'd reach for it.",
+    },
+    cardPosition: "bottom",
+    hint: "← un-swaps the plank. The next one is still being carved.",
   },
 ];
 
@@ -303,7 +336,7 @@ function StageScene({ step }: { step: number }) {
               {/* The ship. Keyed by its planks so every swap crossfades. */}
               <AnimatePresence initial={false}>
                 <motion.div
-                  key={`${s.font}-${s.newChatItem ? "p02" : ""}-${s.newChatHeader ? "p03" : ""}-${s.newConversation ? "p04" : ""}-${s.newComposer ? "p05" : ""}`}
+                  key={`${s.font}-${s.newChatItem ? "p02" : ""}-${s.newChatHeader ? "p03" : ""}-${s.newConversation ? "p04" : ""}-${s.newComposer ? "p05" : ""}-${s.newContactPanel ? "p06" : ""}`}
                   className="absolute inset-0"
                   style={{ ["--stage-font" as string]: fontVar }}
                   initial={{ opacity: 0 }}
@@ -316,6 +349,7 @@ function StageScene({ step }: { step: number }) {
                     newChatHeader={s.newChatHeader}
                     newConversation={s.newConversation}
                     newComposer={s.newComposer}
+                    newContactPanel={s.newContactPanel}
                   />
                 </motion.div>
               </AnimatePresence>

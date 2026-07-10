@@ -333,3 +333,105 @@ export function NewComposer({ width = 1070 }: { width?: number }) {
     </div>
   );
 }
+
+/* ------------------------------------------------------ contact panel --- */
+
+type ContactRow = { label: string; value: string; copy?: boolean; info?: boolean };
+
+const CONTACT_INFO_ROWS: ContactRow[] = [
+  { label: "BSUID", value: "US.13491208655302741918", copy: true, info: true },
+  { label: "Phone Number", value: "+1876543210", copy: true },
+  { label: "Display name", value: "Marie Allen" },
+  { label: "WhatsApp Username", value: "wa_username" },
+  { label: "Source", value: "customer_initiated_chat_ig" },
+];
+
+const CONTACT_ATTR_ROWS: ContactRow[] = [
+  { label: "tracking_url", value: "www.thisisit.com/tac..." },
+  { label: "discount code", value: "HOLIDAY" },
+];
+
+function ContactRowLine({ row }: { row: ContactRow }) {
+  return (
+    <div className="flex w-full items-start gap-[8px]">
+      <p className="w-[120px] shrink-0 text-[14px] leading-[20px] text-[#666]">{row.label}</p>
+      <div className="flex flex-1 items-center gap-[4px]">
+        <p className="text-[14px] font-medium leading-[20px] text-[#1b1d1c]">{row.value}</p>
+        {row.copy && <img src={`${A}/icon-copy.svg`} alt="" className="h-[16px] w-[16px]" />}
+        {row.info && <img src={`${A}/icon-info.svg`} alt="" className="h-[12px] w-[12px]" />}
+      </div>
+    </div>
+  );
+}
+
+function SectionHeader({
+  icon,
+  label,
+  action,
+  expanded = true,
+}: {
+  icon: string;
+  label: string;
+  action?: React.ReactNode;
+  expanded?: boolean;
+}) {
+  return (
+    <div className="flex w-full items-center justify-between">
+      <div className="flex items-center gap-[4px]">
+        <img src={`${A}/${icon}`} alt="" className="h-[24px] w-[24px]" />
+        <p className="text-[12px] font-semibold uppercase leading-[16px] tracking-[1px] text-[#353735]">{label}</p>
+      </div>
+      <div className="flex items-center gap-[8px]">
+        {action}
+        <img src={`${A}/icon-chevron-updown.svg`} alt="" className={`h-[16px] w-[16px] ${expanded ? "rotate-180" : ""}`} />
+      </div>
+    </div>
+  );
+}
+
+/** Plank 06 — the contact info panel (node 3018:6671 "New contact info"),
+ * in the old hull's 400px berth. Same section rhythm as the source: a
+ * header, then four collapsible sections separated by hairlines — Contact
+ * Info and Attributes start expanded, Tags and Notes start collapsed. */
+export function NewContactPanel({ width = 400 }: { width?: number }) {
+  return (
+    <div className="absolute left-0 top-0 flex h-[990px] flex-col gap-[12px] overflow-hidden bg-white py-[12px]" style={{ width }}>
+      <div className="flex items-center gap-[8px] px-[12px]">
+        <img src={`${A}/avatar-whatsapp.svg`} alt="" className="h-[32px] w-[32px]" />
+        <p className="text-[14px] font-bold leading-[20px] text-[#353735]">Alison Parker</p>
+      </div>
+      <span className="h-px w-full bg-[#e7e9e8]" />
+
+      <div className="flex flex-col gap-[8px] px-[12px]">
+        <SectionHeader icon="icon-contact.svg" label="Contact info" />
+        {CONTACT_INFO_ROWS.map((row) => (
+          <ContactRowLine key={row.label} row={row} />
+        ))}
+      </div>
+      <span className="h-px w-full bg-[#e7e9e8]" />
+
+      <div className="flex flex-col gap-[12px] px-[12px]">
+        <SectionHeader
+          icon="icon-address-book.svg"
+          label="Contact Attributes"
+          action={<img src={`${A}/icon-edit.svg`} alt="" className="h-[16px] w-[16px]" />}
+        />
+        <div className="flex flex-col gap-[12px]">
+          {CONTACT_ATTR_ROWS.map((row) => (
+            <ContactRowLine key={row.label} row={row} />
+          ))}
+        </div>
+      </div>
+      <span className="h-px w-full bg-[#e7e9e8]" />
+
+      <div className="px-[12px]">
+        <SectionHeader icon="icon-price-tag.svg" label="Tags" expanded={false} />
+      </div>
+      <span className="h-px w-full bg-[#e7e9e8]" />
+
+      <div className="px-[12px]">
+        <SectionHeader icon="icon-task.svg" label="Notes" expanded={false} />
+      </div>
+    </div>
+  );
+}
