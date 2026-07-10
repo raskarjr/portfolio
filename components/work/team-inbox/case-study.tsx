@@ -119,8 +119,8 @@ type StageStep = {
   /** Zoom the stage onto a region (stage coords) with a spotlight cutout */
   focus?: { x: number; y: number; w: number; h: number; zoom: number };
   card?: { title: string; body: string };
-  /** center/bottom = over the ship; right = beside a zoomed focus region */
-  cardPosition?: "center" | "bottom" | "right";
+  /** center/bottom = over the ship; right/left = beside a focus region */
+  cardPosition?: "center" | "bottom" | "right" | "left";
   hint?: string;
 };
 
@@ -190,7 +190,7 @@ const STAGE_STEPS: StageStep[] = [
       body: "Eighty pixels of deck just to say who you were talking to. The SLA stopwatch took a whole porthole, and two gray dropdowns — Select Operator, Submit As — sat mid-deck like cargo nobody remembered loading.",
     },
     cardPosition: "bottom",
-    hint: "Press → to swap the plank.",
+    hint: "Press → — 80 pixels are about to become 56.",
   },
   {
     label: "Plank 03 / 07 — the chat area header, replaced",
@@ -205,20 +205,23 @@ const STAGE_STEPS: StageStep[] = [
       body: "The same job in 56 pixels. The name leads, the stopwatch became a wristwatch, the conversation's status is one quiet dropdown, and a call is one tap. Everything that stayed aboard earned its berth.",
     },
     cardPosition: "bottom",
-    hint: "← un-swaps the plank. Press → for the next.",
+    hint: "← brings the stopwatch back. → sails on.",
   },
   {
     label: "Plank 04 / 07 — the conversation",
     font: "inter",
     newChatItem: true,
     newChatHeader: true,
-    dim: true,
+    dim: false,
+    // The whole message deck, held bright while the rest dims — big
+    // planks don't zoom, but they still get the spotlight.
+    focus: { x: 450, y: 171, w: 1070, h: 842, zoom: 1 },
     card: {
       title: "Plank 04 · The conversation",
       body: "The busiest deck on the ship, dressed the plainest: every message sat in the same slab-sided bubble, and a stray bot avatar did all the work of saying who was actually talking. Status changes read like messages nobody sent.",
     },
-    cardPosition: "center",
-    hint: "Press → to swap the plank.",
+    cardPosition: "left",
+    hint: "Press → to re-bubble the deck.",
   },
   {
     label: "Plank 04 / 07 — the conversation, replaced",
@@ -227,12 +230,25 @@ const STAGE_STEPS: StageStep[] = [
     newChatHeader: true,
     newConversation: true,
     dim: false,
+    // Same berth, same spotlight — the swap happens inside the frame.
+    focus: { x: 450, y: 171, w: 1070, h: 842, zoom: 1 },
     card: {
       title: "Plank 04 · The conversation — replaced",
       body: "Outgoing messages now carry their own name-plate — who sent it, when, whether it landed — instead of leaning on an avatar to say so. System events dropped the bubble entirely and moved into a quiet lane of their own.",
     },
-    cardPosition: "bottom",
-    hint: "← un-swaps the plank. Press → for the next.",
+    cardPosition: "left",
+    hint: "← puts the old bubbles back. → sails on.",
+  },
+  {
+    // A breather at the halfway mark — pull the camera back, let the
+    // whole ship read as one thing before the tools deck.
+    label: "Planks 01–04 / 07 — replaced at sea. Nobody's noticed.",
+    font: "inter",
+    newChatItem: true,
+    newChatHeader: true,
+    newConversation: true,
+    dim: false,
+    hint: "The crew is still replying to customers. Press → — the composer's next.",
   },
   {
     label: "Plank 05 / 07 — the composer",
@@ -240,13 +256,15 @@ const STAGE_STEPS: StageStep[] = [
     newChatItem: true,
     newChatHeader: true,
     newConversation: true,
-    dim: true,
+    dim: false,
+    // The old composer bar: a small plank, so it gets the lean-in.
+    focus: { x: 498, y: 1013, w: 946, h: 68, zoom: 1.6 },
     card: {
       title: "Plank 05 · The composer",
       body: "Five icons crammed into a single strip below the message box, a green Send button doing double duty as the only obviously interactive thing on the whole bar. It typed messages. It didn't teach you how.",
     },
     cardPosition: "center",
-    hint: "Press → to swap the plank.",
+    hint: "Press → — this plank learns a shortcut.",
   },
   {
     label: "Plank 05 / 07 — the composer, replaced",
@@ -256,12 +274,14 @@ const STAGE_STEPS: StageStep[] = [
     newConversation: true,
     newComposer: true,
     dim: false,
+    // The new bar runs taller and full-width — the spotlight grows with it.
+    focus: { x: 450, y: 989, w: 1070, h: 92, zoom: 1.6 },
     card: {
       title: "Plank 05 · The composer — replaced",
       body: "The placeholder itself teaches the shortcut — press / for quick replies — instead of hiding it in a menu. Same five actions, now grouped by what they touch, with a hairline where the grouping actually changes.",
     },
-    cardPosition: "bottom",
-    hint: "← un-swaps the plank. Press → for the next.",
+    cardPosition: "center",
+    hint: "← unlearns the shortcut. Two planks left.",
   },
   {
     label: "Plank 06 / 07 — the contact panel",
@@ -270,13 +290,15 @@ const STAGE_STEPS: StageStep[] = [
     newChatHeader: true,
     newConversation: true,
     newComposer: true,
-    dim: true,
+    dim: false,
+    // The full right column, spotlit without zoom.
+    focus: { x: 1520, y: 91, w: 400, h: 990, zoom: 1 },
     card: {
       title: "Plank 06 · The contact panel",
       body: "Eight fields and a tag list, all open, all the time — no way to collapse what you weren't looking at. A parameter list that never asked how much of it you actually needed on screen.",
     },
-    cardPosition: "center",
-    hint: "Press → to swap the plank.",
+    cardPosition: "left",
+    hint: "Press → to teach the panel to fold.",
   },
   {
     label: "Plank 06 / 07 — the contact panel, replaced",
@@ -287,12 +309,13 @@ const STAGE_STEPS: StageStep[] = [
     newComposer: true,
     newContactPanel: true,
     dim: false,
+    focus: { x: 1520, y: 91, w: 400, h: 990, zoom: 1 },
     card: {
       title: "Plank 06 · The contact panel — replaced",
       body: "Sections now collapse — Tags and Notes start closed, since most chats don't need them open. Contact Info and Attributes stay expanded, and the ones with something to protect get a copy button right where you'd reach for it.",
     },
-    cardPosition: "bottom",
-    hint: "← un-swaps the plank. Press → for the last one.",
+    cardPosition: "left",
+    hint: "← unfolds it all again. One plank left — the big one.",
   },
   {
     label: "Plank 07 / 07 — the hull",
@@ -302,10 +325,12 @@ const STAGE_STEPS: StageStep[] = [
     newConversation: true,
     newComposer: true,
     newContactPanel: true,
-    dim: true,
+    dim: false,
+    // The old top nav — the last piece of original timber on the ship.
+    focus: { x: 0, y: 0, w: 1920, h: 91, zoom: 1 },
     card: {
       title: "Plank 07 · The hull",
-      body: "Every board on deck was new. The frame underneath wasn't — a 90px top nav from 2019, three fixed columns, no room for a fourth. The last plank isn't a plank at all. It's the ship's ribs.",
+      body: "Every board on deck was new. The frame underneath wasn't — the same top nav the ship launched with, three columns nailed fast to it, no room for a fourth. The last plank isn't a plank at all. It's the ribs.",
     },
     cardPosition: "center",
     hint: "Press → to re-lay the hull.",
@@ -322,10 +347,10 @@ const STAGE_STEPS: StageStep[] = [
     dim: false,
     card: {
       title: "Plank 07 · The hull — replaced",
-      body: "The top nav becomes a 44px header and a 44px icon rail; a new 215px filter column earns its own berth. Four columns where there were three — and not one of the 10,000 businesses aboard filed a ticket about it.",
+      body: "The top nav becomes a 44px header and a 44px icon rail — and a filter column that was never aboard the old ship slips into a berth of its own. A stowaway plank. Four columns where there were three, and not one of the 10,000 businesses filed a ticket.",
     },
     cardPosition: "bottom",
-    hint: "← un-swaps the hull. That's every plank.",
+    hint: "← un-lays the hull. That was the last plank — press → once more.",
   },
 ];
 
@@ -352,6 +377,10 @@ function StageScene({ step }: { step: number }) {
   const rightCardLeft = s.focus
     ? Math.min((s.focus.x + s.focus.w) * z + zoom.x + 56, 1920 - 420 - 40)
     : 1460;
+  // ...or just short of its left edge, tucked over the dimmed deck.
+  const leftCardLeft = s.focus
+    ? Math.max(40, s.focus.x * z + zoom.x - 420 - 56)
+    : 40;
 
   return (
     <div className="flex h-full w-full max-w-[1600px] flex-col">
@@ -435,10 +464,14 @@ function StageScene({ step }: { step: number }) {
                   exit={{ opacity: 0, y: 24 }}
                   transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
                   style={
-                    s.cardPosition === "right" ? { left: rightCardLeft } : undefined
+                    s.cardPosition === "right"
+                      ? { left: rightCardLeft }
+                      : s.cardPosition === "left"
+                        ? { left: leftCardLeft }
+                        : undefined
                   }
                   className={`absolute rounded-2xl border border-line bg-background p-10 shadow-2xl ${
-                    s.cardPosition === "right"
+                    s.cardPosition === "right" || s.cardPosition === "left"
                       ? "top-1/2 w-[420px] -translate-y-1/2"
                       : s.cardPosition === "bottom"
                         ? "bottom-[36px] left-1/2 w-[640px] -translate-x-1/2"
@@ -450,7 +483,9 @@ function StageScene({ step }: { step: number }) {
                   </p>
                   <p
                     className={`mt-5 leading-snug ${
-                      s.cardPosition === "right" ? "text-[21px]" : "text-[26px]"
+                      s.cardPosition === "right" || s.cardPosition === "left"
+                        ? "text-[21px]"
+                        : "text-[26px]"
                     }`}
                   >
                     {s.card.body}

@@ -294,7 +294,9 @@ export function OldComposer() {
     <div className="absolute left-0 top-[922px] h-[68px] w-[1070px]">
       <div className="absolute left-[48px] top-0 h-[68px] w-[946px] rounded-[5px] bg-white">
         <p className="absolute left-[30px] top-[25px] text-[13px] font-medium text-[#666]">Type your message...</p>
-        <div className="absolute left-[602px] top-[15px]">
+        {/* Sized wrapper on purpose: preflight's img{max-width:100%}
+            collapses icons inside a zero-width absolute parent. */}
+        <div className="absolute left-[602px] top-[15px] h-[40px] w-[325px]">
           <img src={`${A}/icon-attach.svg`} alt="" className="absolute left-0 top-[8px] h-[24px] w-[24px]" />
           <img src={`${A}/icon-smiley.svg`} alt="" className="absolute left-[44px] top-[8px] h-[24px] w-[24px]" />
           <img src={`${A}/icon-electricity.svg`} alt="" className="absolute left-[88px] top-[8px] h-[24px] w-[24px]" />
