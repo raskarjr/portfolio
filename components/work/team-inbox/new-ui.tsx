@@ -295,3 +295,41 @@ export function NewConversation({ width = 1070 }: { width?: number }) {
     </div>
   );
 }
+
+/* ------------------------------------------------------------ composer --- */
+
+/** Plank 05 — the composer (node 3018:6642 "new input area"), in the old
+ * hull's 1070px berth. The old composer sat at a fixed top offset inside a
+ * 990px column; this one runs a few px taller (92 vs 68) so it anchors to
+ * the column's bottom edge instead of pinning to the old top, the same way
+ * a real flex layout would reflow it. */
+export function NewComposer({ width = 1070 }: { width?: number }) {
+  return (
+    <div
+      className="absolute bottom-0 left-0 flex flex-col gap-[8px] border-l border-r border-t border-[#e7e9e8] bg-white px-[12px] py-[8px]"
+      style={{ width }}
+    >
+      <div className="flex items-center gap-[4px] py-[8px]">
+        <p className="whitespace-nowrap text-[14px] font-normal leading-[20px] text-[#b7b9b7]">Type your message here or press</p>
+        <span className="flex h-[20px] items-center rounded-[2px] border-b border-[#848a86] bg-[#f6f7f6] px-[8px] text-[14px] leading-[20px] text-[#505451]">/</span>
+        <p className="whitespace-nowrap text-[14px] font-normal leading-[20px] text-[#b7b9b7]">key for quick replies.</p>
+      </div>
+      <div className="flex items-center justify-between">
+        <div className="flex items-center gap-[12px]">
+          <img src={`${A}/composer-chatbot.svg`} alt="" className="h-[20px] w-[20px]" />
+          <img src={`${A}/icon-quick-reply.svg`} alt="" className="h-[20px] w-[20px]" />
+          <img src={`${A}/icon-resume-template.svg`} alt="" className="h-[20px] w-[20px]" />
+          <span className="h-[20px] w-px bg-[#e7e9e8]" />
+          <img src={`${A}/icon-attach.svg`} alt="" className="h-[20px] w-[20px]" />
+          <span className="h-[20px] w-px bg-[#e7e9e8]" />
+          <img src={`${A}/icon-emoji.svg`} alt="" className="h-[20px] w-[20px]" />
+          <img src={`${A}/icon-sticker.svg`} alt="" className="h-[20px] w-[20px]" />
+        </div>
+        <div className="flex items-center gap-[6px] rounded-[5px] bg-[#23a455] px-[10px] py-[6px]">
+          <img src={`${A}/icon-whatsapp-send.svg`} alt="" className="h-[16px] w-[16px]" />
+          <p className="text-[14px] font-semibold leading-[20px] text-white">Send</p>
+        </div>
+      </div>
+    </div>
+  );
+}

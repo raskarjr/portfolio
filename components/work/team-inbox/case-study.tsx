@@ -107,6 +107,8 @@ type StageStep = {
   newChatHeader?: boolean;
   /** Plank 04 — swap the conversation area */
   newConversation?: boolean;
+  /** Plank 05 — swap the composer */
+  newComposer?: boolean;
   /** Dim the whole ship behind the card (used when there's no focus region) */
   dim: boolean;
   /** Zoom the stage onto a region (stage coords) with a spotlight cutout */
@@ -225,6 +227,35 @@ const STAGE_STEPS: StageStep[] = [
       body: "Outgoing messages now carry their own name-plate — who sent it, when, whether it landed — instead of leaning on an avatar to say so. System events dropped the bubble entirely and moved into a quiet lane of their own.",
     },
     cardPosition: "bottom",
+    hint: "← un-swaps the plank. Press → for the next.",
+  },
+  {
+    label: "Plank 05 / 07 — the composer",
+    font: "inter",
+    newChatItem: true,
+    newChatHeader: true,
+    newConversation: true,
+    dim: true,
+    card: {
+      title: "Plank 05 · The composer",
+      body: "Five icons crammed into a single strip below the message box, a green Send button doing double duty as the only obviously interactive thing on the whole bar. It typed messages. It didn't teach you how.",
+    },
+    cardPosition: "center",
+    hint: "Press → to swap the plank.",
+  },
+  {
+    label: "Plank 05 / 07 — the composer, replaced",
+    font: "inter",
+    newChatItem: true,
+    newChatHeader: true,
+    newConversation: true,
+    newComposer: true,
+    dim: false,
+    card: {
+      title: "Plank 05 · The composer — replaced",
+      body: "The placeholder itself teaches the shortcut — press / for quick replies — instead of hiding it in a menu. Same five actions, now grouped by what they touch, with a hairline where the grouping actually changes.",
+    },
+    cardPosition: "bottom",
     hint: "← un-swaps the plank. The next ones are still being carved.",
   },
 ];
@@ -272,7 +303,7 @@ function StageScene({ step }: { step: number }) {
               {/* The ship. Keyed by its planks so every swap crossfades. */}
               <AnimatePresence initial={false}>
                 <motion.div
-                  key={`${s.font}-${s.newChatItem ? "p02" : ""}-${s.newChatHeader ? "p03" : ""}-${s.newConversation ? "p04" : ""}`}
+                  key={`${s.font}-${s.newChatItem ? "p02" : ""}-${s.newChatHeader ? "p03" : ""}-${s.newConversation ? "p04" : ""}-${s.newComposer ? "p05" : ""}`}
                   className="absolute inset-0"
                   style={{ ["--stage-font" as string]: fontVar }}
                   initial={{ opacity: 0 }}
@@ -284,6 +315,7 @@ function StageScene({ step }: { step: number }) {
                     newChatItem={s.newChatItem}
                     newChatHeader={s.newChatHeader}
                     newConversation={s.newConversation}
+                    newComposer={s.newComposer}
                   />
                 </motion.div>
               </AnimatePresence>
