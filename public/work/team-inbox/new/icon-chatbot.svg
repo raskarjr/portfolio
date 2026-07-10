@@ -1,0 +1,14 @@
+<svg preserveAspectRatio="none" width="100%" height="100%" overflow="visible" style="display: block;" viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg">
+<g id="Chatbot">
+<g id="Group">
+<path id="Vector" d="M9.75333 13.1133H8.58667L5.12 14.8267C4.88667 14.9933 4.58667 14.8267 4.58667 14.56V13.1133H3.58667C2.65333 13.1133 1.92 12.38 1.92 11.4467V9.01334" stroke="var(--stroke-0, #505451)" stroke-width="0.96" stroke-linecap="round" stroke-linejoin="round"/>
+<path id="Vector_2" d="M1.92 9.28V5.78001C1.92 4.84667 2.65333 4.11334 3.58667 4.11334H12.5867C13.52 4.11334 14.2533 4.84667 14.2533 5.78001V11.4467C14.2533 12.38 13.52 13.1133 12.5867 13.1133H9.84666" stroke="var(--stroke-0, #505451)" stroke-width="0.96" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+<g id="Group_2">
+<path id="Vector_3" d="M9.565 7.92067C9.565 7.92067 10.101 7.36 10.8267 7.36C11.5523 7.36 12.088 7.92067 12.088 7.92067" stroke="var(--stroke-0, #505451)" stroke-width="0.96" stroke-miterlimit="10" stroke-linecap="round" stroke-linejoin="round"/>
+<path id="Vector_4" d="M6.68267 7.92067C6.68267 7.92067 6.14667 7.36 5.42133 7.36C4.696 7.36 4.16 7.92067 4.16 7.92067" stroke="var(--stroke-0, #505451)" stroke-width="0.96" stroke-miterlimit="10" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+<path id="Vector_5" d="M8.16 2.88C7.5424 2.88 7.04 2.3776 7.04 1.76C7.04 1.1424 7.5424 0.64 8.16 0.64C8.7776 0.64 9.28 1.1424 9.28 1.76C9.28 2.3776 8.7776 2.88 8.16 2.88Z" fill="var(--fill-0, #505451)"/>
+<line id="Line" x1="8.16" y1="1.92" x2="8.16" y2="4.48" stroke="var(--stroke-0, #505451)" stroke-width="0.96"/>
+</g>
+</svg>
