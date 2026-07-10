@@ -144,20 +144,21 @@ const NEW_CHAT_ROWS: NewChatRow[] = [
   { name: "Jared Kim", assignee: "Wolf", preview: "Thanks for your help with the project timelines.", chip: CHIPS.pending, time: "3:00 PM", team: "Planning", avatar: "whatsapp" },
 ];
 
-/** The old hull's row stack, re-planked: same berth (y169 in the old list),
- * new items flowing at their true Figma heights (114 tall / 92 compact),
- * separated by the frame's bare 4px gap — no divider hairline. */
-export function NewChatRows() {
+/** The row stack, planked at their true Figma heights (114 tall / 92
+ * compact), separated by the frame's bare 4px gap — no divider hairline.
+ * `top`/`width` default to the old hull's berth (plank 02); the shell
+ * finale passes the row stack's true native offset (88) and width (351). */
+export function NewChatRows({ top: startTop = 169, width = 450 }: { top?: number; width?: number }) {
   let y = 0;
   return (
-    <div className="absolute left-0 top-[169px] w-[450px]">
+    <div className="absolute left-0 w-[450px]" style={{ top: startTop, width }}>
       {NEW_CHAT_ROWS.map((row) => {
         const top = y;
         const h = row.team ? 114 : 92;
         y += h + 4;
         return (
-          <div key={row.name + row.time} className="absolute left-0 w-[450px]" style={{ top, height: h + 4 }}>
-            <NewChatListItem row={row} />
+          <div key={row.name + row.time} className="absolute left-0" style={{ top, height: h + 4, width }}>
+            <NewChatListItem row={row} width={width} />
           </div>
         );
       })}
@@ -395,7 +396,7 @@ function SectionHeader({
  * Info and Attributes start expanded, Tags and Notes start collapsed. */
 export function NewContactPanel({ width = 400 }: { width?: number }) {
   return (
-    <div className="absolute left-0 top-0 flex h-[990px] flex-col gap-[12px] overflow-hidden bg-white py-[12px]" style={{ width }}>
+    <div className="absolute left-0 top-0 flex h-full flex-col gap-[12px] overflow-hidden bg-white py-[12px]" style={{ width }}>
       <div className="flex items-center gap-[8px] px-[12px]">
         <img src={`${A}/avatar-whatsapp.svg`} alt="" className="h-[32px] w-[32px]" />
         <p className="text-[14px] font-bold leading-[20px] text-[#353735]">Alison Parker</p>

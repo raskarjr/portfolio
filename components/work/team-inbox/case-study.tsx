@@ -3,6 +3,7 @@
 import { AnimatePresence, motion } from "motion/react";
 import { Deck } from "./deck";
 import { OldInbox } from "./old-ui";
+import { NewShell } from "./shell";
 import { Stage } from "./stage";
 
 /* ------------------------------------------------------------- slides --- */
@@ -90,7 +91,7 @@ const EPILOGUE = (
       the point.
     </p>
     <p className="mt-16 font-mono text-xs uppercase tracking-widest text-muted">
-      Seven planks · more being rigged
+      Seven planks · every one replaced at sea
     </p>
   </div>
 );
@@ -111,6 +112,8 @@ type StageStep = {
   newComposer?: boolean;
   /** Plank 06 — swap the contact info panel */
   newContactPanel?: boolean;
+  /** Plank 07 — the finale: swap the whole shell (nav → header + rail + filter nav) */
+  newShell?: boolean;
   /** Dim the whole ship behind the card (used when there's no focus region) */
   dim: boolean;
   /** Zoom the stage onto a region (stage coords) with a spotlight cutout */
@@ -289,7 +292,40 @@ const STAGE_STEPS: StageStep[] = [
       body: "Sections now collapse — Tags and Notes start closed, since most chats don't need them open. Contact Info and Attributes stay expanded, and the ones with something to protect get a copy button right where you'd reach for it.",
     },
     cardPosition: "bottom",
-    hint: "← un-swaps the plank. The next one is still being carved.",
+    hint: "← un-swaps the plank. Press → for the last one.",
+  },
+  {
+    label: "Plank 07 / 07 — the hull",
+    font: "inter",
+    newChatItem: true,
+    newChatHeader: true,
+    newConversation: true,
+    newComposer: true,
+    newContactPanel: true,
+    dim: true,
+    card: {
+      title: "Plank 07 · The hull",
+      body: "Every board on deck was new. The frame underneath wasn't — a 90px top nav from 2019, three fixed columns, no room for a fourth. The last plank isn't a plank at all. It's the ship's ribs.",
+    },
+    cardPosition: "center",
+    hint: "Press → to re-lay the hull.",
+  },
+  {
+    label: "Plank 07 / 07 — the hull, replaced",
+    font: "inter",
+    newChatItem: true,
+    newChatHeader: true,
+    newConversation: true,
+    newComposer: true,
+    newContactPanel: true,
+    newShell: true,
+    dim: false,
+    card: {
+      title: "Plank 07 · The hull — replaced",
+      body: "The top nav becomes a 44px header and a 44px icon rail; a new 215px filter column earns its own berth. Four columns where there were three — and not one of the 10,000 businesses aboard filed a ticket about it.",
+    },
+    cardPosition: "bottom",
+    hint: "← un-swaps the hull. That's every plank.",
   },
 ];
 
@@ -336,7 +372,7 @@ function StageScene({ step }: { step: number }) {
               {/* The ship. Keyed by its planks so every swap crossfades. */}
               <AnimatePresence initial={false}>
                 <motion.div
-                  key={`${s.font}-${s.newChatItem ? "p02" : ""}-${s.newChatHeader ? "p03" : ""}-${s.newConversation ? "p04" : ""}-${s.newComposer ? "p05" : ""}-${s.newContactPanel ? "p06" : ""}`}
+                  key={`${s.font}-${s.newChatItem ? "p02" : ""}-${s.newChatHeader ? "p03" : ""}-${s.newConversation ? "p04" : ""}-${s.newComposer ? "p05" : ""}-${s.newContactPanel ? "p06" : ""}-${s.newShell ? "p07" : ""}`}
                   className="absolute inset-0"
                   style={{ ["--stage-font" as string]: fontVar }}
                   initial={{ opacity: 0 }}
@@ -344,13 +380,17 @@ function StageScene({ step }: { step: number }) {
                   exit={{ opacity: 0 }}
                   transition={{ duration: 0.6 }}
                 >
-                  <OldInbox
-                    newChatItem={s.newChatItem}
-                    newChatHeader={s.newChatHeader}
-                    newConversation={s.newConversation}
-                    newComposer={s.newComposer}
-                    newContactPanel={s.newContactPanel}
-                  />
+                  {s.newShell ? (
+                    <NewShell />
+                  ) : (
+                    <OldInbox
+                      newChatItem={s.newChatItem}
+                      newChatHeader={s.newChatHeader}
+                      newConversation={s.newConversation}
+                      newComposer={s.newComposer}
+                      newContactPanel={s.newContactPanel}
+                    />
+                  )}
                 </motion.div>
               </AnimatePresence>
 
