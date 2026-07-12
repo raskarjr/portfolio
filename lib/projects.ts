@@ -43,16 +43,16 @@ export const projects: Project[] = [
   {
     slug: "ai-agent-builder",
     index: "02",
-    title: "AI Agent Builder",
+    title: "Internal Agents",
     company: "Wati",
-    year: "2025 — 26",
+    year: "2026",
     role: "Senior Product Designer",
-    timeline: "2025 — Present",
-    team: "Design × AI × Engineering",
+    timeline: "May 2026 — Present",
+    team: "CEO × Product × Design — sole designer",
     tagline:
-      "Letting businesses build internal AI agents with natural language — agents that do the work and report back on schedule.",
+      "Businesses shouldn't have to learn the dashboard. A workforce of AI agents that learns the business instead — and hands back only decisions.",
     brief:
-      "An interface built on top of Wati that helps businesses create internal agents through natural language. The agents get jobs done, keep track of the business, and surface what matters — on time, as scheduled agents. Designed for people who have work to automate, not prompts to engineer.",
+      "Every business that buys Wati has to learn Wati. This project inverts that: AI agents read the customer conversations, learn what the business needs — hot leads, escalations, SLA breaches — and hand back only the decisions that need a human. Told through three working prototypes, one rejected direction, and the alignment they bought.",
     tags: ["AI", "0 → 1", "Enterprise"],
     metrics: [
       { value: "●●●", label: "Impact metric" },
